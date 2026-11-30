@@ -109,7 +109,7 @@
 /* 1920 미만 PC: 무대(그림 좌표)가 폭에 비례해 줄어드는 만큼 무대 안 글자도 비례해 줄임(최소 크기는 지킴).
    1920에서는 토큰 값과 같고, 모바일(≤768)은 흐름 배치라 토큰 그대로. */
 @media(min-width:1200px) and (max-width:1919px){
- .wbn-stage{--fs-h3:max(24px,calc(36 * 100vw / 1920));--fs-h6:max(14px,calc(20 * 100vw / 1920));--fs-body-xl:max(16px,calc(26 * 100vw / 1920));--fs-body-lg:max(14px,calc(20 * 100vw / 1920));--fs-body-md:max(12px,calc(16 * 100vw / 1920));--fs-body-sm:max(11px,calc(14 * 100vw / 1920));--fs-body-xs:max(11px,calc(13 * 100vw / 1920))}
+ .wbn-stage{--fs-h3:max(24px,calc(36 * 100vw / 1920));--fs-h6:max(14px,calc(20 * 100vw / 1920));--fs-body-lg:max(14px,calc(20 * 100vw / 1920));--fs-body-md:max(12px,calc(16 * 100vw / 1920));--fs-body-sm:max(11px,calc(14 * 100vw / 1920));--fs-body-xs:max(11px,calc(13 * 100vw / 1920))}
  .wbn-stage .wbn-chip{padding:.5em 1em}
  .wbn-stage .wbn-chip--tag{padding:.5em 1em}
  .wbn-stage .wbn-callout{padding:calc(16 * 100vw / 1920) calc(20 * 100vw / 1920) calc(20 * 100vw / 1920)}

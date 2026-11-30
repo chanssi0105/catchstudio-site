@@ -68,7 +68,7 @@
 /* 설명 상자(빨강 채움, 흰 글자) */
 .azw-callout{display:flex;flex-direction:column;padding:22px 24px 24px;background:var(--azw-red);color:#fff;border-radius:12px;word-break:keep-all}
 .azw-callout__name{font:700 var(--fs-body-sm)/1.2 var(--font-display);letter-spacing:.01em}
-.azw-callout__title{margin-top:8px;font:700 var(--fs-body-lg)/1.35 var(--font-display)}
+.azw-callout__title{margin-top:8px;font:700 var(--fs-h6)/1.35 var(--font-display)}
 .azw-callout__desc{margin-top:8px;font:400 var(--fs-body-md)/1.5 var(--font-display);opacity:.92}
 .azw-line{background:var(--azw-red)}
 .azw-line--h{height:1px}
@@ -173,7 +173,7 @@
 .azw-m{display:none}
 @media(min-width:1200px) and (max-width:1919px){
  /* 무대가 폭에 비례해 줄어드는 만큼 무대 안 글자도 비례해 줄임(1920에서 토큰 값과 같음, 최소 크기 지킴) */
- .azw-stage,.azw-s3Pc,.azw-closeHead{--fs-h3:max(24px,calc(36 * 100vw / 1920));--fs-h6:max(14px,calc(20 * 100vw / 1920));--fs-body-xl:max(16px,calc(26 * 100vw / 1920));--fs-body-lg:max(14px,calc(20 * 100vw / 1920));--fs-body-md:max(12px,calc(16 * 100vw / 1920));--fs-body-sm:max(11px,calc(14 * 100vw / 1920))}
+ .azw-stage,.azw-s3Pc,.azw-closeHead{--fs-h3:max(24px,calc(36 * 100vw / 1920));--fs-h6:max(14px,calc(20 * 100vw / 1920));--fs-body-lg:max(14px,calc(20 * 100vw / 1920));--fs-body-md:max(12px,calc(16 * 100vw / 1920));--fs-body-sm:max(11px,calc(14 * 100vw / 1920))}
  .azw-stage .azw-callout{padding:calc(22 * 100vw / 1920) calc(24 * 100vw / 1920) calc(24 * 100vw / 1920)}
  .azw-stage .azw-title{margin-top:calc(16 * 100vw / 1920)!important}
  .azw-stage .azw-desc{margin-top:calc(36 * 100vw / 1920)!important}
@@ -194,7 +194,7 @@
  .azw-title{margin-top:13px!important}
  .azw-desc,.azw-s1 .azw-desc{margin-top:24px!important}
  .azw-callout{padding:16px 18px 18px;border-radius:10px}
- .azw-callout__title{margin-top:6px;font-size:var(--fs-body-lg)}
+ .azw-callout__title{margin-top:6px;font-size:var(--fs-h6)}
  .azw-callout__desc{margin-top:6px;font-size:13.5px} /* 모바일 390 토큰 13.5(PC 16에 대응) */
  .azw-mCallouts{display:flex;flex-direction:column;gap:12px}
  /* 01 */

@@ -70,7 +70,7 @@
 .p-overviewCard__bodyBig {
   width: 100%; /* 텍스트가 너무 길게 늘어지지 않도록 시스템적으로 제한 */
   margin: 0 0 var(--space-fluid-48); /* 하단 요소와의 여백 */
-  font-size: var(--fs-body-xl);
+  font-size: clamp(18px, calc(0.625vw + 12px), 24px); /* Overview 큰 문단은 본문보다 크게: 1920 24px (11/30) */
   line-height: 1.8;
   letter-spacing: -0.01em;
   word-break: keep-all;
@@ -276,3 +276,6 @@
   .p-navBar__btn--next{border-left: 0; border-right: 0; border-bottom: 1px solid var(--p-nav-bd);}
   .p-navBar__btn--list{border-right: 0;}
 }
+
+/* 11/30 본문 20px 전환: 사례 보조 문단(--fs-body-lg)은 본문보다 작게 — 1920 17px · 1280 15px */
+body.is-project{--fs-body-lg:clamp(15px,calc(0.313vw + 11px),17px);}

@@ -68,7 +68,7 @@
 /* 설명 상자(빨강 채움, 흰 글자) */
 .rln-callout{display:flex;flex-direction:column;gap:8px;padding:22px 24px 24px;background:var(--rln-red);color:#fff;border-radius:12px;word-break:keep-all}
 .rln-callout__name{font:700 var(--fs-body-sm)/1.2 var(--font-display);letter-spacing:.02em}
-.rln-callout__title{font:700 var(--fs-body-lg)/1.35 var(--font-display)}
+.rln-callout__title{font:700 var(--fs-h6)/1.35 var(--font-display)}
 .rln-callout__desc{font:400 var(--fs-body-md)/1.5 var(--font-display);opacity:.92}
 .rln-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .rln-ln{fill:none;stroke:var(--rln-red);stroke-width:1.5}
@@ -197,7 +197,7 @@
 .rln-m{display:none}
 @media(min-width:1200px) and (max-width:1919px){
  /* 무대가 폭에 비례해 줄어드는 만큼 무대 안 글자도 비례(1920에서 토큰 값과 같음, 최소 크기 지킴) */
- .rln-stage,.rln-pinBox,.rln-still,.rln-closeCopy{--fs-h3:max(24px,calc(36 * 100vw / 1920));--fs-h6:max(14px,calc(20 * 100vw / 1920));--fs-body-xl:max(16px,calc(26 * 100vw / 1920));--fs-body-lg:max(14px,calc(20 * 100vw / 1920));--fs-body-md:max(12px,calc(16 * 100vw / 1920));--fs-body-sm:max(11px,calc(14 * 100vw / 1920))}
+ .rln-stage,.rln-pinBox,.rln-still,.rln-closeCopy{--fs-h3:max(24px,calc(36 * 100vw / 1920));--fs-h6:max(14px,calc(20 * 100vw / 1920));--fs-body-lg:max(14px,calc(20 * 100vw / 1920));--fs-body-md:max(12px,calc(16 * 100vw / 1920));--fs-body-sm:max(11px,calc(14 * 100vw / 1920))}
  .rln-stage .rln-callout,.rln-pinBox .rln-callout,.rln-still .rln-callout{padding:calc(22 * 100vw / 1920) calc(24 * 100vw / 1920) calc(24 * 100vw / 1920);gap:calc(8 * 100vw / 1920)}
  .rln-label{margin-top:calc(34 * 100vw / 1920)!important}
  .rln-title{margin-top:calc(24 * 100vw / 1920)!important}
@@ -216,7 +216,7 @@
  .rln-steps__dot{width:8px;height:8px}
  .rln-steps__line{width:22px;margin:0 8px}
  .rln-callout{gap:6px;padding:16px 18px 18px;border-radius:10px}
- .rln-callout__title{font-size:var(--fs-body-lg)}
+ .rln-callout__title{font-size:var(--fs-h6)}
  .rln-callout__desc{font-size:13.5px} /* 모바일 390 토큰 13.5(PC 16에 대응) */
  .rln-mCallouts{display:flex;flex-direction:column;gap:12px}
  .rln-bleed{position:relative;margin-inline:-20px}
