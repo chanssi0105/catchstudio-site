@@ -53,25 +53,57 @@
   });
 
   /* ---------- 04 화면 고정 ---------- */
+  // 휴대폰 화면(.rln-scr)은 실제 스크롤 영역: 페이지 스크롤이 위치를 정하고(아래 구간표), 휴대폰 위에서 직접 스크롤하면
+  // 그 위치에 맞는 페이지 위치로 함께 옮겨(고정 중일 때) 설명 상자·전체 지도 칸도 같이 바뀜. 끝에 닿으면 휠·터치는 페이지로 넘어감.
   const pin = $('.rln-live', page);
   const P = pin && {
-    stage: $('.rln-pinStage', pin), scr: $('[data-rln-scr]', pin), long: $('.rln-long', pin), box: $('[data-rln-mapbox]', pin),
-    stops: pin.dataset.stops.split(',').map(Number), longH: +pin.dataset.long, end: +pin.dataset.end,
-    ks: $$('.rln-k', pin), feat: $('.rln-feat', pin), cur: -1, k: -1
+    stage: $('.rln-pinStage', pin), scr: $('[data-rln-scr]', pin), box: $('[data-rln-mapbox]', pin),
+    stops: pin.dataset.stops.split(',').map(Number), longH: +pin.dataset.long,
+    ks: $$('.rln-k', pin), feat: $('.rln-feat', pin), k: -1, lastY: -1, expect: -1, user: 0, pos: 0
   };
-  // 진행도 구간: 흐름 0→멈춤1 / 멈춤1 / 흐름 / 멈춤2 / 흐름 / 멈춤3
-  const SEG = [[0, .1, 'f', 0, 1], [.1, .32, 'h', 1], [.32, .44, 'f', 1, 2], [.44, .66, 'h', 2], [.66, .74, 'f', 2, 3], [.74, 1.01, 'h', 3]];
-  function pinState(p) {
-    const at = [0, ...P.stops];
-    for (const s of SEG) {
-      if (p < s[1]) {
-        if (s[2] === 'h') return { pos: at[s[3]], k: s[3] };
-        const t = ease(clamp((p - s[0]) / (s[1] - s[0])));
-        return { pos: at[s[3]] + (at[s[4]] - at[s[3]]) * t, k: 0 };
-      }
-    }
-    return { pos: at[3], k: 3 };
+  // 구간(화면 높이 배수): 흐름 0→멈춤1 / 멈춤1 / 흐름 / 멈춤2 / 흐름 / 멈춤3 / 상세 끝까지 흐름 / 끝(고정 풀림). 멈춤은 0.3 화면 높이만 머묾
+  const SEGV = [['f', 0, 1, .8], ['h', 1, .3], ['f', 1, 2, 1.7], ['h', 2, .3], ['f', 2, 3, .6], ['h', 3, .3], ['f', 3, 4, 1.6], ['h', 4, .05]];
+  const SEG = (() => { const tot = SEGV.reduce((a, s) => a + s[s.length - 1], 0); let acc = 0;
+    return SEGV.map(s => { const a = acc / tot; acc += s[s.length - 1]; return { a, b: acc / tot, f: s[0] === 'f', x: s[1], y: s[2] }; }); })();
+  const WIN = 260; // 멈춤 자리 ±260px(긴 상세 750폭 기준) 안이면 그 상자를 보임(휴대폰 안에서 직접 스크롤할 때도 같은 규칙)
+  const scale = () => P.scr.clientWidth / 750;
+  const maxPos = () => Math.max(P.stops[2], (P.scr.scrollHeight - P.scr.clientHeight) / scale());
+  const at = () => [0, ...P.stops, maxPos()];
+  function pinPos(p) {
+    const A = at();
+    for (const s of SEG) if (p < s.b) return s.f ? A[s.x] + (A[s.y] - A[s.x]) * ease(clamp((p - s.a) / (s.b - s.a))) : A[s.x];
+    return A[4];
   }
+  function pinProg(pos) { // 위치 → 진행도(흐름 구간 안에서 smoothstep 역함수)
+    const A = at();
+    for (const s of SEG) {
+      if (!s.f || pos < A[s.x] || pos > A[s.y]) continue;
+      const t = (pos - A[s.x]) / Math.max(1, A[s.y] - A[s.x]); let lo = 0, hi = 1;
+      for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (ease(m) < t) lo = m; else hi = m; }
+      return s.a + (lo + hi) / 2 * (s.b - s.a);
+    }
+    return pos <= 0 ? 0 : 1;
+  }
+  function pinGeo() { const r = pin.getBoundingClientRect(); const top = parseFloat(getComputedStyle(P.stage).top) || 0;
+    return { r, top, run: Math.max(1, pin.offsetHeight - P.stage.offsetHeight) }; }
+  function showPos(pos, pinned) {
+    P.pos = pos;
+    P.box.style.top = (pos / P.longH * 100).toFixed(3) + '%';
+    let k = 0; if (pinned) P.stops.forEach((st, i) => { if (Math.abs(pos - st) <= WIN) k = i + 1; });
+    if (k !== P.k) { P.k = k; P.ks.forEach(el => el.classList.toggle('is-on', +el.dataset.k === k)); P.feat.classList.toggle('is-on', k === 1); }
+  }
+  if (P) P.scr.addEventListener('scroll', () => {
+    if (reduce.matches) return;
+    if (Math.abs(P.scr.scrollTop - P.expect) <= 1) return; // 페이지 스크롤이 옮긴 것
+    P.user = performance.now();
+    const pos = P.scr.scrollTop / scale(); const g = pinGeo();
+    const pinned = g.r.top <= g.top + 1 && g.r.bottom >= g.top + P.stage.offsetHeight - 1;
+    showPos(pos, pinned);
+    if (pinned) { // 고정 중이면 페이지도 같은 진행도 자리로(보이는 화면은 그대로, 상자·지도만 맞춰짐)
+      const y = Math.round(scrollY + g.r.top - g.top + pinProg(pos) * g.run);
+      P.lastY = y; scrollTo(0, y);
+    }
+  }, { passive: true });
   function measureNav() {
     const bar = document.querySelector('.p-navSticky .p-navBar');
     page.style.setProperty('--rln-navh', `${bar ? Math.round(bar.getBoundingClientRect().height) : 0}px`);
@@ -105,22 +137,13 @@
       setB(c, (vh * 0.62 - r.top) / r.height * 100);
     });
     if (P && visible(P.stage)) {
-      const r = pin.getBoundingClientRect();
-      if (r.bottom > -vh && r.top < vh * 2) {
-        const top = parseFloat(getComputedStyle(P.stage).top) || 0;
-        const run = Math.max(1, pin.offsetHeight - P.stage.offsetHeight);
-        const st = pinState(clamp((top - r.top) / run));
-        const k = (r.top - top > 2) ? 0 : st.k; // 고정 전에는 상자 없음
-        const scale = P.scr.clientWidth / 750;
-        if (Math.abs(st.pos - P.cur) > 0.2) {
-          P.cur = st.pos;
-          P.long.style.transform = `translate3d(0, ${(-st.pos * scale).toFixed(1)}px, 0)`;
-          P.box.style.top = `${(st.pos / P.longH * 100).toFixed(3)}%`;
-        }
-        if (k !== P.k) {
-          P.k = k;
-          P.ks.forEach(el => el.classList.toggle('is-on', +el.dataset.k === k));
-          P.feat.classList.toggle('is-on', k === 1);
+      const g = pinGeo();
+      if (g.r.bottom > -vh && g.r.top < vh * 2 && scrollY !== P.lastY) {
+        P.lastY = scrollY;
+        if (performance.now() - P.user > 250) { // 휴대폰 안을 직접 스크롤하는 중이 아니면 페이지 스크롤이 위치를 정함
+          const pos = pinPos(clamp((g.top - g.r.top) / g.run));
+          const v = pos * scale(); P.expect = Math.round(v); P.scr.scrollTop = v;
+          showPos(pos, g.r.top - g.top <= 2);
         }
       }
     }
@@ -142,7 +165,7 @@
       return;
     }
     comps.forEach(c => { c.manual = false; });
-    if (P) { P.cur = -1; P.k = -1; }
+    if (P) { P.lastY = -1; P.k = -1; }
     observer = new IntersectionObserver(entries => entries.forEach(e => {
       if (e.isIntersecting) { e.target.classList.add('is-in'); observer.unobserve(e.target); }
     }), { rootMargin: '0px 0px -12% 0px', threshold: 0 });
@@ -151,7 +174,7 @@
   }
 
   let rz = 0;
-  addEventListener('resize', () => { vh = innerHeight; cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { measureNav(); if (P) P.cur = -1; }); }, { passive: true });
+  addEventListener('resize', () => { vh = innerHeight; cancelAnimationFrame(rz); rz = requestAnimationFrame(() => { measureNav(); if (P) P.lastY = -1; }); }, { passive: true });
   addEventListener('load', measureNav);
   reduce.addEventListener('change', applyMode);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !reduce.matches && !frame) frame = requestAnimationFrame(tick); });

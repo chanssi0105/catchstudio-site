@@ -72,10 +72,11 @@
 .rln-callout__desc{font:400 var(--fs-body-md)/1.5 var(--font-display);opacity:.92}
 .rln-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .rln-ln{fill:none;stroke:var(--rln-red);stroke-width:1.5}
-.rln-dot{position:absolute;width:.625%;aspect-ratio:1;border-radius:50%;background:var(--rln-red);translate:-50% -50%;pointer-events:none}
+.rln-dot{position:absolute;width:.625%;aspect-ratio:1;border-radius:50%;background:var(--rln-red);transform:translate(-50%,-50%);pointer-events:none}
 .rln-dot--s{width:.3646%}
-.rln-ring{position:absolute;aspect-ratio:1;border:2px solid var(--rln-red);border-radius:50%;translate:-50% -50%;pointer-events:none}
-.rln-badge{position:absolute;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--rln-red);color:#fff;font:700 13px/1 var(--font-display);translate:-50% -50%;pointer-events:none} /* 장식 번호(디자인과 같은 13px) */
+.rln-ring{position:absolute;aspect-ratio:1;border:2px solid var(--rln-red);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.rln-badge{position:absolute;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--rln-red);color:#fff;font:700 13px/1 var(--font-display);transform:translate(-50%,-50%);pointer-events:none} /* 장식 번호(디자인과 같은 13px) */
+/* 점·원·번호의 가운데 맞춤은 transform으로: 나타나기 움직임이 쓰는 translate(끝 상태 none)와 겹치면 반 크기만큼 오른쪽 아래로 밀림(실배포 뒤 사용자 지적 11/30) */
 
 /* ===== 01 워드마크 + 표시선(SVG) ===== */
 .rln-wm{position:relative;width:100%}
@@ -106,8 +107,12 @@
 .rln-phone__btn--l1{left:-2.5em;top:185em;height:49em}
 .rln-phone__btn--l2{left:-2.5em;top:265em;height:86em}
 .rln-phone__btn--l3{left:-2.5em;top:369em;height:86em}
-.rln-scr{position:absolute;inset:0;overflow:hidden}
-.rln-long{will-change:transform}
+/* 휴대폰 화면 = 실제 스크롤 영역(얇은 스크롤바). 끝에 닿으면 휠·터치가 페이지로 넘어감(overscroll auto — Azwell 11/28 창 위 휠 막힘 참고) */
+.rln-scr{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:auto;scrollbar-width:thin;scrollbar-color:rgba(24,24,27,.38) transparent;-webkit-overflow-scrolling:touch}
+.rln-scr::-webkit-scrollbar{width:4px}
+.rln-scr::-webkit-scrollbar-thumb{background:rgba(24,24,27,.38);border-radius:4px}
+.rln-scr::-webkit-scrollbar-track{background:transparent}
+.rln-scr:focus-visible{outline:3px solid var(--rln-red);outline-offset:-3px}
 .rln-long img{display:block;width:100%;height:auto}
 
 /* 04 배치(PC): 상자 1920×1006 디자인 좌표, --U = 디자인 1px(화면 폭·높이 중 작은 쪽에 맞춤) */
@@ -125,7 +130,7 @@
 .rln-pinPhone .rln-badge{display:none}
 .rln-map{left:calc(1862 * var(--U));top:calc(36 * var(--U));width:calc(18 * var(--U));height:calc(920 * var(--U))}
 .rln-map img{width:100%;height:100%;object-fit:fill}
-.rln-map__box{position:absolute;left:calc(-6 * var(--U));width:calc(30 * var(--U));height:4.1731%;top:0;border:3px solid var(--rln-red)} /* 화면 높이 1622 / 긴 상세 38868 */
+.rln-map__box{position:absolute;left:calc(-6 * var(--U));width:calc(30 * var(--U));height:4.3252%;top:0;border:3px solid var(--rln-red)} /* 화면 높이 1622 / 긴 상세 37501 */
 .rln-pinLines{inset:0}
 .rln-pinDot{left:calc(var(--dx) * var(--U));top:calc(var(--dy) * var(--U));width:calc(12 * var(--U))}
 .rln-pinCallouts{inset:0;pointer-events:none}
@@ -138,7 +143,7 @@
 /* 움직일 때: 고정 구간 600svh 동안 상자를 화면에 세움(머리줄 아래 ~ 아래 이동 띠 위) */
 .rln-motion .rln-live{display:block}
 .rln-motion .rln-stills{display:none}
-.rln-motion .rln-pin{height:600svh}
+.rln-motion .rln-pin{height:665svh} /* 고정 상자 100 + 진행 565(흐름 0.8·멈춤 0.3·흐름 1.7·멈춤 0.3·흐름 0.6·멈춤 0.3·끝까지 1.6·0.05 화면 높이) */
 .rln-motion .rln-pinStage{position:sticky;top:0;height:100svh;display:flex;align-items:center;padding:var(--header-h,70px) 0 var(--rln-navh,0px)}
 .rln-motion .rln-pinBox{--U:min(calc(100vw / 1920),calc((100svh - var(--header-h,70px) - var(--rln-navh,0px) - 32px) / 1006))}
 .rln-motion .rln-k{opacity:0;visibility:hidden;transition:opacity .45s var(--rln-ease),translate .45s var(--rln-ease),visibility 0s .45s}
@@ -256,7 +261,7 @@
  .rln-pinCallouts .rln-callout,.rln-still .rln-callout{left:calc(20 * var(--U));top:calc(594 * var(--U))!important;width:calc(350 * var(--U));min-height:104px}
  .rln-stills{padding:0 0 64px}
  .rln-still+.rln-still{margin-top:40px}
- .rln-motion .rln-pin{height:500svh}
+ .rln-motion .rln-pin{height:calc(665svh - var(--header-h,70px))} /* 고정 상자(100svh − 머리줄) + 진행 565svh, PC와 같은 비율 */
  .rln-motion .rln-pinStage{top:var(--header-h,70px);height:calc(100svh - var(--header-h,70px));padding:12px 0 var(--rln-navh,0px);align-items:flex-start}
  .rln-motion .rln-pinBox{--U:min(calc(100vw / 390),calc((100svh - var(--header-h,70px) - var(--rln-navh,0px) - 24px - 104px) / 602))}
  /* 마무리 */
