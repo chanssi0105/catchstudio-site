@@ -109,7 +109,13 @@
 /* 1920 미만 PC: 무대(그림 좌표)가 폭에 비례해 줄어드는 만큼 무대 안 글자도 비례해 줄임(최소 크기는 지킴).
    1920에서는 토큰 값과 같고, 모바일(≤768)은 흐름 배치라 토큰 그대로. */
 @media(min-width:1200px) and (max-width:1919px){
- .wbn-stage{--fs-h3:max(24px,calc(36 * 100vw / 1920));--fs-h6:max(14px,calc(20 * 100vw / 1920));--fs-body-lg:max(14px,calc(20 * 100vw / 1920));--fs-body-md:max(12px,calc(16 * 100vw / 1920));--fs-body-sm:max(11px,calc(14 * 100vw / 1920));--fs-body-xs:max(11px,calc(13 * 100vw / 1920))}
+ /* 11/30 글자 크기 맞추기 2차: 무대 안 글자 기준값(--fs-*) 덮어쓰기 없앰 → 1200~1919에서도 사이트 공통 토큰(다른 사례와 같은 크기). 그림·상자 배치는 비율 무대 그대로 */
+ /* 글자가 커진 만큼 자리 조정(1920에서는 0 → 지금과 같음) */
+ .wbn-s1 .wbn-stage>.wbn-copy{top:calc(11.5942% - (1920px - 100vw) * .1)!important} /* 01 본문 끝이 비교 그림 위 '기획안' 이름표에 닿지 않게 위로 */
+ /* 이름표 높이는 글자 크기라 무대 비율만큼 줄지 않음: 02는 그림 위 이름표를 살짝 위로, 04는 그림 사이 좁은 틈에 들어가게 안쪽 여백만 줄임 */
+ .wbn-s2 .wbn-stage>.wbn-chip[style*="top:9.9359%"],.wbn-s2 .wbn-stage>.wbn-chip[style*="top:73.7179%"]{margin-top:calc((100vw - 1920px) * .01)}
+ .wbn-s4 .wbn-stage>.wbn-chip{padding:.3em .9em}
+ .wbn-s6 .wbn-stage>.wbn-copy{top:50%!important;transform:translateY(-50%)} /* 고정 장면: 글 덩어리를 세로 가운데로(아래로 넘치지 않게) */
  .wbn-stage .wbn-chip{padding:.5em 1em}
  .wbn-stage .wbn-chip--tag{padding:.5em 1em}
  .wbn-stage .wbn-callout{padding:calc(16 * 100vw / 1920) calc(20 * 100vw / 1920) calc(20 * 100vw / 1920)}

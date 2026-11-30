@@ -173,7 +173,9 @@
 .azw-m{display:none}
 @media(min-width:1200px) and (max-width:1919px){
  /* 무대가 폭에 비례해 줄어드는 만큼 무대 안 글자도 비례해 줄임(1920에서 토큰 값과 같음, 최소 크기 지킴) */
- .azw-stage,.azw-s3Pc,.azw-closeHead{--fs-h3:max(24px,calc(36 * 100vw / 1920));--fs-h6:max(14px,calc(20 * 100vw / 1920));--fs-body-lg:max(14px,calc(20 * 100vw / 1920));--fs-body-md:max(12px,calc(16 * 100vw / 1920));--fs-body-sm:max(11px,calc(14 * 100vw / 1920))}
+ /* 11/30 글자 크기 맞추기 2차: 무대 안 글자 기준값(--fs-*) 덮어쓰기 없앰 → 1200~1919에서도 사이트 공통 토큰(다른 사례와 같은 크기). 그림·상자 배치는 비율 무대 그대로 */
+ /* 글자가 커져 02 위쪽 상자 01·02가 메일 첫 화면 그림에 닿지 않게: 아래 끝(세로선 시작 22.0769%)을 고정하고 위로 자람(1920에서는 같은 자리) */
+ .azw-s2 .azw-stage .azw-callout[data-step="1"],.azw-s2 .azw-stage .azw-callout[data-step="2"]{top:auto!important;bottom:77.9231%}
  .azw-stage .azw-callout{padding:calc(22 * 100vw / 1920) calc(24 * 100vw / 1920) calc(24 * 100vw / 1920)}
  .azw-stage .azw-title{margin-top:calc(16 * 100vw / 1920)!important}
  .azw-stage .azw-desc{margin-top:calc(36 * 100vw / 1920)!important}
