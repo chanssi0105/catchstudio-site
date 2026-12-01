@@ -1,0 +1,375 @@
+@charset "UTF-8";
+/* 총무노트 웹 서비스 사례 — 디자인 v1(피그마 Catch Studio › 총무노트 › 디자인 v1, PC 1347:8653 · 모바일 1347:8868) 구현.
+   PC(≥1200px): 1920 기준 좌표를 --U(= 화면 폭 / 1920)로 옮김. 1199 이하: 위→아래 흐름(모바일 390 치수, 가운데 최대 760).
+   화면 고정 0(공통 첫 화면 배경 고정만). 글자 크기는 사이트 토큰(common.css)만. 빨강 #E9174E. */
+.chongmu-case{--chn-red:#E9174E;--chn-ease:cubic-bezier(.2,.7,.1,1)}
+.chn-page{--U:calc(100vw / 1920);background:#fff;color:#18181B;overflow-x:clip}
+.chn-page *,.chn-page *::before,.chn-page *::after{box-sizing:border-box}
+.chn-page>section:not(.p-overviewCard) :where(p,h2,figure,ul){margin:0;padding:0}
+.chn-page picture,.chn-page img{display:block;max-width:100%}
+.chn-page img{width:100%;height:auto}
+.chn-m{display:none!important}
+
+/* ===== 첫 화면: 명상하는 직장인(모음 원본 조각) + 둘레 오브제 9 · 반짝이 5 ===== */
+.chn-hero{background:linear-gradient(180deg,#4A2C1C 0%,#2B1911 100%);
+ --Uh:min(calc(100vw / 1920),calc(100svh / 1080));
+ --tTop:max(calc(var(--header-h,70px) + 24px),calc(140 * var(--Uh)));
+ --tBot:calc(var(--tTop) + var(--fs-h1) * 2.4 + 32 * var(--Uh))}
+.chn-hero::after{background:none}
+.chn-hero .p-heroFx__inner{place-items:start center;padding-top:var(--tTop)}
+.chn-heroTitle{line-height:1.2}
+.chn-heroTitle .p-heroFx__line{display:block;width:fit-content;margin-inline:auto}
+.chn-heroBg{position:absolute;inset:0;overflow:hidden}
+/* 그림 상자 = 디자인 1920×1080의 x 340~1580 · y 320~1080. 제목 아래 남은 높이에 맞춤 */
+.chn-art{position:absolute;left:50%;bottom:0;height:min(calc(100svh - var(--tBot)),calc(760 * 100vw / 1920));aspect-ratio:1240/760;translate:-50% 0;container-type:size}
+.chn-art__glow{position:absolute;left:-10.48%;top:-15%;width:120.97%;height:138.16%;background:radial-gradient(closest-side,rgba(224,149,95,.55) 0,rgba(184,104,62,.24) 42%,rgba(74,44,28,0) 100%)}
+.chn-art__floor{position:absolute;left:30.65%;top:87.53%;width:38.71%;height:4.61%;border-radius:50%;background:rgba(18,10,6,.55);filter:blur(2.9cqh)}
+.chn-pc{position:absolute;left:var(--x);top:var(--y);width:var(--w);will-change:transform;
+ transform:translate3d(calc(var(--dsx,0px) * (1 - var(--k,1)) + var(--dgx,0px) * var(--k,1)),calc(var(--dsy,0px) * (1 - var(--k,1)) + var(--dgy,0px) * var(--k,1) + var(--sy,0) * var(--dep) * -1px),0)}
+/* 모으기: 오브제는 --e, 반짝이는 조금 늦은 --es(JS가 스크롤로 0→1). 값이 없으면(움직임 줄이기·JS 전) 1 = 모인 상태 */
+.chn-pc--obj{--k:var(--e,1)}
+.chn-pc--spark{--k:var(--es,1)}
+.chn-pc__fl{display:block;animation:chn-float var(--dur) ease-in-out var(--dl) infinite alternate}
+.chn-pc img{rotate:calc(var(--r) + var(--dr,0deg) * (1 - var(--k,1)))}
+.chn-pc--halo{opacity:.45}
+.chn-pc--obj img{filter:drop-shadow(0 2.5cqh 2.7cqh rgba(18,8,3,.35))}
+.chn-pc--spark .chn-pc__fl{animation-name:chn-twinkle;animation-timing-function:ease-in-out}
+@keyframes chn-float{from{translate:0 calc(var(--amp) * -.5)}to{translate:0 calc(var(--amp) * .5)}}
+@keyframes chn-twinkle{from{opacity:.55;scale:.86}to{opacity:1;scale:1}}
+@media(max-width:768px),(max-width:1199px) and (max-aspect-ratio:85/100){
+ .chn-hero{--Uh:min(calc(100vw / 390),calc(100svh / 844));
+  --tTop:max(calc(var(--header-h,70px) + 24px),calc(120 * var(--Uh)));
+  --tBot:calc(var(--tTop) + var(--fs-h1) * 2.4 + 20 * var(--Uh))}
+ /* 그림 상자 = 디자인 390×844의 y 250~844 */
+ .chn-hero .p-heroFx__inner{padding-left:8px;padding-right:8px} /* 사이트 제목 글꼴(Montserrat) 45.5px에서 두 줄을 지키게: 좌우 여백 8px + 자간 -0.04em(글자 크기는 토큰 그대로) */
+ .chn-heroTitle{letter-spacing:-.04em}
+ .chn-art{height:min(calc(100svh - var(--tBot)),calc(594 * 100vw / 390));aspect-ratio:390/594}
+ .chn-art__glow{left:-26.92%;top:14.81%;width:153.85%;height:94.28%}
+ .chn-art__floor{left:26.92%;top:78.01%;width:46.15%;height:2.19%;filter:blur(1.4cqh)}
+ .chn-pc{left:var(--mx);top:var(--my);width:var(--mw)}
+ .chn-pc--obj img{filter:drop-shadow(0 1.2cqh 1.6cqh rgba(18,8,3,.35))}
+}
+
+/* ===== Overview 로고: 상자 없이 로고만(모바일은 사이트 공통 규칙대로 숨김) ===== */
+.chn-ovLogo{width:240px!important;height:auto!important;margin-left:auto}
+
+/* ===== 장면 공통 ===== */
+.chn-scene{position:relative;background:var(--bg,#fff);padding:calc(140 * var(--U)) 0}
+.chn-in{padding:0 calc(160 * var(--U))}
+.chn-head{display:flex;flex-direction:column;align-items:flex-start;max-width:calc(960 * var(--U))}
+.chn-head--center{align-items:center;text-align:center;max-width:none}
+.chn-label{margin-top:28px!important;font:700 var(--fs-h6)/1.2 var(--font-display);letter-spacing:.02em;color:var(--chn-red);white-space:nowrap}
+.chn-title{margin-top:12px!important;font:700 var(--fs-h3)/1.35 var(--font-display);letter-spacing:-.02em;word-break:keep-all;color:#18181B}
+.chn-desc{margin-top:24px!important;max-width:calc(960 * var(--U));font-size:var(--fs-body-xl);line-height:1.8;letter-spacing:-.01em;word-break:keep-all;color:#3F3F46}
+.chn-head--center .chn-desc{max-width:calc(900 * var(--U))}
+.chn-dark .chn-title{color:#fff}
+.chn-dark .chn-desc{color:#E7DCD4}
+.chn-s7 .chn-desc{color:#C9CED8}
+
+/* 과정 띠 Web Design — Leaflet — Design Guide(지금 단계만 빨강, 마무리는 셋 다) */
+.chn-steps{display:inline-flex;align-items:center;flex-wrap:nowrap;font:500 var(--fs-body-sm)/1.5 var(--font-display);white-space:nowrap;color:#857A72}
+.chn-steps__item{display:inline-flex;align-items:center;gap:6px}
+.chn-steps__dot{width:8px;height:8px;border-radius:50%;background:#C4B8AF;flex:none}
+.chn-steps__line{width:40px;height:1px;margin:0 8px 0 10px;background:#857A72;flex:none}
+.chn-steps .is-on{color:var(--chn-red);font-weight:600}
+.chn-steps__item.is-on .chn-steps__dot,.chn-steps__line.is-on{background:var(--chn-red)}
+.chn-steps--dark{color:rgba(255,255,255,.5)}
+.chn-steps--dark .chn-steps__dot{background:#6B5A4E}
+.chn-steps--dark .chn-steps__line{background:rgba(255,255,255,.35)}
+
+/* 빨간 설명 상자(번호·영문 이름 / 제목 / 한 줄) */
+.chn-callout{position:relative;display:flex;flex-direction:column;gap:6px;padding:20px 24px 22px;background:var(--chn-red);color:#fff;border-radius:12px;box-shadow:0 12px 30px rgba(41,23,13,.18);word-break:keep-all}
+.chn-callout__name{font:700 var(--fs-body-sm)/1.2 var(--font-display);letter-spacing:.02em;opacity:.82}
+.chn-callout__title{font:700 var(--fs-h6)/1.4 var(--font-display)}
+.chn-callout__desc{font:400 var(--fs-body-md)/1.5 var(--font-display);opacity:.92}
+/* 강조 테두리 · 번호 원 */
+.chn-ring{position:absolute;border:2px solid var(--chn-red);pointer-events:none}
+.chn-badge{position:absolute;display:none;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--chn-red);color:#fff;border:2px solid #fff;font:700 12px/1 var(--font-display);transform:translate(-50%,-50%);pointer-events:none;box-sizing:content-box} /* 장식 번호(디자인 12px) */
+
+/* ===== 01 MAIN PAGE: 브라우저 화면 + 강조 테두리 두 곳 + 오른쪽 상자·휴대폰 ===== */
+.chn-s1Fig{position:relative;margin-top:calc(80 * var(--U));padding-left:calc(160 * var(--U))}
+.chn-browser{position:relative;width:calc(1200 * var(--U));border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 24px 60px rgba(41,23,13,.16)}
+.chn-browser__bar{position:relative;height:calc(36 * var(--U));min-height:24px;border-bottom:1px solid #EEE7E2;display:flex;align-items:center;gap:calc(7 * var(--U));padding-left:calc(15.5 * var(--U))}
+.chn-browser__bar i{width:calc(9 * var(--U));min-width:6px;aspect-ratio:1;border-radius:50%;background:#F2B8A8}
+.chn-browser__bar i:nth-child(2){background:#F5D9A8}.chn-browser__bar i:nth-child(3){background:#CFE3C4}
+.chn-browser__scr{position:relative}
+/* 테두리 좌표: 화면 그림(1200×984) 기준 */
+.chn-ring--1{left:47.1667%;top:14.2276%;width:27.5%;height:26.626%;border-radius:16px}
+.chn-ring--2{left:38.1667%;top:72.7642%;width:21.8333%;height:13.0081%;border-radius:14px}
+.chn-badge--1{left:calc(74.6667% + 2px);top:15.244%}
+.chn-badge--2{left:calc(60% + 2px);top:calc(72.7642% + 4px)}
+/* 오른쪽 열: 상자 01(디자인 y 212) · 휴대폰 · 상자 02(디자인 y 786) */
+.chn-s1Side{position:absolute;left:calc(1440 * var(--U));top:calc(212 * var(--U));width:max(calc(360 * var(--U)),280px);height:calc(574 * var(--U));display:flex;flex-direction:column}
+.chn-s1Side .chn-callout--2{position:absolute;left:0;right:0;top:100%}
+.chn-s1Phone{flex:1;display:grid;place-items:center;padding:8px 0}
+/* 휴대폰 폭 190(1920). 좁은 PC에서는 상자 글이 두 줄이 되는 만큼 남은 높이에 맞춰 줄임 */
+.chn-s1Phone .chn-phone{--pw:min(calc(190 * var(--U)),calc((574 * var(--U) - 168px) / 2.067));font-size:calc(var(--pw) / 480);translate:calc(10 * var(--U)) 0}
+/* 상자 → 테두리 가로 선과 점(선 높이 = 상자 위 30px, 점은 테두리 오른쪽 가장자리) */
+.chn-s1 .chn-callout::before{content:"";position:absolute;top:30px;right:100%;width:var(--lw);height:1.5px;margin-top:-.75px;background:var(--chn-red);transform-origin:100% 50%}
+.chn-s1 .chn-callout::after{content:"";position:absolute;top:30px;left:calc(var(--lw) * -1);width:10px;height:10px;border-radius:50%;background:var(--chn-red);transform:translate(-50%,-50%)}
+.chn-s1 .chn-callout--1{--lw:calc(384 * var(--U))}
+.chn-s1 .chn-callout--2{--lw:calc(560 * var(--U))}
+
+/* 공용 휴대폰 목업 부품(Mockup / Phone 값 480×992, 1em = 부품 1px) */
+.chn-phone{position:relative;width:480em;height:992em;border-radius:78.77em;background:linear-gradient(90deg,#9A9DA6 0,#3B3D44 18%,#1E1F24 50%,#3B3D44 82%,#8E919A 100%);box-shadow:0 61.5em 110.8em -12.3em rgba(0,0,0,.45)}
+.chn-phone__bezel{position:absolute;left:4.9em;top:4.9em;right:4.9em;bottom:4.9em;border-radius:73.85em;background:#0A0A0C}
+.chn-phone__screen{position:absolute;left:19.7em;top:19.7em;width:440.6em;height:952.6em;border-radius:61.54em;overflow:hidden;background:#F8F1EC}
+.chn-phone__screen picture,.chn-phone__screen img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.chn-phone__glass{position:absolute;left:19.7em;top:19.7em;width:440.6em;height:952.6em;border-radius:61.54em;background:linear-gradient(125deg,rgba(255,255,255,.18) 0,rgba(255,255,255,.04) 35%,rgba(255,255,255,0) 36%);pointer-events:none}
+.chn-phone__island{position:absolute;left:178.5em;top:37em;width:123.1em;height:36.9em;border-radius:18.46em;background:#000}
+.chn-phone__btn{position:absolute;width:4.9em;border-radius:2.46em;background:#5A5D66}
+.chn-phone__btn--r{left:477.5em;top:246em;height:110.8em}
+.chn-phone__btn--l1{left:-2.5em;top:185em;height:49em}
+.chn-phone__btn--l2{left:-2.5em;top:265em;height:86em}
+.chn-phone__btn--l3{left:-2.5em;top:369em;height:86em}
+
+/* ===== 02 FULL PAGE v4(12/1): 가운데 메인 전체 띠(폭 380, 0.85 시차) + 확대 조각 5개 좌우 교차, 1920 × 2969 무대 =====
+   띠가 시차로 움직여도 선이 끊기지 않게 테두리·선·점은 띠 층에 붙임(조각 쪽 점은 조각 가장자리에 닿음) */
+.chn-s2{padding:0}
+.chn-s2v{position:relative;height:calc(2969 * var(--U))}
+/* 글: 1920에서 x 1280 · 폭 480. 좁은 PC에서는 띠 오른쪽 틈(130→48)과 오른쪽 여백(160→40)만 줄여 글 폭 390 이상 유지 */
+.chn-s2Head{position:absolute;top:calc(140 * var(--U));
+ --gap:clamp(48px,calc(11.389vw - 88.67px),calc(130 * var(--U)));--mr:clamp(40px,calc(16.667vw - 160px),calc(160 * var(--U)));
+ left:calc(1150 * var(--U) + var(--gap));right:var(--mr)}
+.chn-s2Head .chn-head,.chn-s2Head .chn-desc{max-width:none}
+.chn-s2Strip{position:absolute;z-index:2;left:calc(770 * var(--U));top:calc(140 * var(--U));width:calc(380 * var(--U))} /* 조각 쪽 끝 점이 조각 카드 위에 온전히 보이게(조각과 띠는 50 떨어져 겹치지 않음) */
+.chn-s2StripIn{position:relative;transform:translate3d(0,var(--sp,0px),0);will-change:transform}
+.chn-s2StripIn>picture img{border-radius:6px;box-shadow:0 calc(18 * var(--U)) calc(44 * var(--U)) rgba(41,23,13,.16)}
+/* 빨간 테두리: 띠보다 양옆 6 바깥, 위아래 3 안쪽(맞붙은 ②·③ 사이 6px 틈) */
+.chn-s2Ring{position:absolute;left:calc(-6 * var(--U));right:calc(-6 * var(--U));top:calc(var(--t) + 3 * var(--U));height:calc(var(--h) - 6 * var(--U));border:2px solid var(--chn-red);border-radius:6px;pointer-events:none}
+/* 테두리 → 조각 가는 선(1.5) + 양 끝 점(10) */
+.chn-s2Link{position:absolute;top:var(--c);width:calc(44 * var(--U));height:1.5px;margin-top:-.75px;background:var(--chn-red);pointer-events:none}
+.chn-s2Link--L{left:calc(-50 * var(--U))}
+.chn-s2Link--R{left:calc(386 * var(--U))}
+.chn-s2Link::before,.chn-s2Link::after{content:"";position:absolute;top:50%;width:10px;height:10px;border-radius:50%;background:var(--chn-red);translate:-50% -50%}
+.chn-s2Link::before{left:0}.chn-s2Link::after{left:100%}
+.chn-s2Tick,.chn-s2Num,.chn-s2ZNum{display:none}
+.chn-s2Stage,.chn-s2Sticky{display:contents}
+.chn-s2Dim{display:none}
+.chn-s2Z{position:absolute;left:calc(var(--x) * var(--U));top:calc(var(--y) * var(--U));width:calc(var(--w) * var(--U))}
+.chn-s2ZImg img{border-radius:12px;box-shadow:0 calc(24 * var(--U)) calc(60 * var(--U)) rgba(41,23,13,.16)}
+/* 칩(조각 위 34): 색 네모 16 + 구간 이름 + 색 값 */
+.chn-s2Chip{position:absolute;left:0;bottom:100%;margin-bottom:max(calc(17 * var(--U)),10px);display:flex;align-items:center;gap:8px;font:600 var(--fs-body-sm)/1.2 var(--font-display);color:#3F2A1E;white-space:nowrap}
+.chn-s2Chip__sw{width:16px;height:16px;border-radius:4px;background:var(--c);border:1px solid #7A4A30;flex:none}
+.chn-s2Chip__val{font-weight:400;color:#7A4A30}
+
+/* ===== 03 SERVICE PAGES: 세 첫 화면 + 공통 칸 점선(그림 뒤, 틈과 양 끝에서만 보임) ===== */
+.chn-s3Fig{position:relative;display:flex;gap:calc(40 * var(--U));padding-left:calc(180 * var(--U));padding-bottom:calc(20 * var(--U));margin-top:calc(110 * var(--U))}
+.chn-s3Item{position:relative;z-index:1;width:calc(520 * var(--U))}
+.chn-s3Media img{border-radius:8px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.chn-s3Name{margin-top:20px!important;text-align:center;font:600 var(--fs-body-md)/1.3 var(--font-display);color:rgba(255,255,255,.85)}
+.chn-s3Dashes{position:absolute;left:0;right:0;top:0;height:calc(214.5 * var(--U));pointer-events:none}
+.chn-s3Dash{position:absolute;left:calc(156 * var(--U));width:calc(1684 * var(--U));top:calc(var(--f) * 100%);height:0;border-top:1px dashed rgba(255,255,255,.5);transform-origin:0 50%}
+.chn-s3Dash em{position:absolute;left:calc(-12 * var(--U));top:0;transform:translate(-100%,-50%);font:600 var(--fs-body-sm)/1.2 var(--font-display);font-style:normal;color:rgba(255,255,255,.8);white-space:nowrap}
+.chn-s3Tick,.chn-s3Note{display:none}
+
+/* ===== 04 SERVICE SCREENS: 왼쪽 일정 카드 + 오른쪽 글·카드 두 장 + 상자 ===== */
+.chn-s4{min-height:calc(1147 * var(--U))}
+.chn-s4Sched{position:absolute;left:calc(142 * var(--U));top:calc(122 * var(--U));width:calc(560 * var(--U))}
+.chn-s4Card{position:relative}
+.chn-s4Card img,.chn-s4C img{border-radius:calc(36 * var(--U));box-shadow:0 calc(18 * var(--U)) calc(54 * var(--U)) rgba(64,62,92,.22)}
+.chn-s4C img{border-radius:calc(29 * var(--U))}
+/* 강조: 장소 칩 + 월·화 시간 줄(카드 620×980 기준 x 31 · y 385, 560×360) */
+.chn-ring--s4{left:5%;top:39.32%;width:90.32%;height:36.73%;border-radius:14px}
+.chn-s4Dot{position:absolute;left:95.32%;top:57.62%;width:10px;height:10px;border-radius:50%;background:var(--chn-red);transform:translate(-50%,-50%)}
+.chn-badge--s4{left:calc(95.32% + 2px);top:calc(39.32% + 4px)}
+.chn-s4Main{position:relative;margin-left:calc(820 * var(--U));width:calc(940 * var(--U))}
+.chn-s4Main .chn-desc{max-width:none}
+.chn-s4Cards{display:flex;flex-direction:column;gap:calc(28 * var(--U));margin-top:calc(70 * var(--U))}
+.chn-s4Callout{width:max(calc(400 * var(--U)),330px);margin-top:calc(44 * var(--U))}
+.chn-s4Line{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.chn-s4Line path{fill:none;stroke:var(--chn-red);stroke-width:1.5}
+
+/* ===== 05 LEAFLET: 펼친 앞면·뒷면 전체 + 접는 자리 옅은 그림자 ===== */
+.chn-s5Tag{font:600 var(--fs-body-sm)/1.2 var(--font-display);color:#7A4A30}
+.chn-s5Tag+.chn-leaf{margin-top:15px}
+.chn-leaf+.chn-s5Tag{margin-top:calc(64 * var(--U))!important}
+.chn-leaf{position:relative;overflow:hidden;box-shadow:0 30px 70px rgba(41,23,13,.22)}
+.chn-fold{position:absolute;top:0;bottom:0;width:calc(36 * var(--U));translate:-50% 0;background:linear-gradient(90deg,rgba(51,26,13,0) 0,rgba(51,26,13,.09) 50%,rgba(255,255,255,.1) 52%,rgba(255,255,255,0) 100%);pointer-events:none}
+.chn-s5Head{margin-top:calc(100 * var(--U))}
+
+/* ===== 06 DESIGN GUIDE: 표본 판(가이드 기준 값을 옮겨 그린 것) ===== */
+.chn-board{margin:calc(80 * var(--U)) 0 0 calc(80 * var(--U));width:calc(1440 * var(--U))}
+.chn-note{margin:16px 0 0 calc(80 * var(--U))!important;font:400 var(--fs-body-sm)/1.4 var(--font-display);color:#71717A}
+
+/* ===== 마무리: 흐르는 벽(열마다 다른 속도, 스크롤하면 빨라짐, 터치에서는 일정 속도) ===== */
+.chn-s7{padding-bottom:0}
+.chn-wall{position:relative;display:flex;gap:calc(30 * var(--U));width:calc(1380 * var(--U));height:calc(960 * var(--U));margin:calc(110 * var(--U)) auto 0;overflow:hidden}
+.chn-wall__col{position:relative;flex:1;min-width:0}
+.chn-wall__track{will-change:transform;transform:translate3d(0,calc(var(--off) * var(--U)),0)}
+.chn-wall__grp{display:flex;flex-direction:column;gap:calc(30 * var(--U));padding-bottom:calc(30 * var(--U))}
+.chn-wall__it img{border-radius:10px}
+
+/* ===== 움직임(움직임 줄이기에서는 모두 끝 상태) ===== */
+.chn-motion [data-chn-enter]{opacity:0;translate:0 40px;transition:opacity 1s var(--chn-ease),translate 1s var(--chn-ease)}
+.chn-motion [data-chn-enter].is-in{opacity:1;translate:0 0}
+/* 01: 화면이 30px 아래에서 → 테두리가 그려지고 → 선·점과 상자 */
+.chn-motion .chn-browser{opacity:0;translate:0 30px;transition:opacity .8s var(--chn-ease),translate .8s var(--chn-ease)}
+.chn-motion .chn-browser.is-on{opacity:1;translate:0 0}
+.chn-motion .chn-ring{clip-path:inset(0 100% 0 0);transition:clip-path .7s var(--chn-ease)}
+.chn-motion .chn-ring.is-on{clip-path:inset(-4px -4px -4px -4px)}
+.chn-motion .chn-ring~.chn-badge{opacity:0;scale:.4;transition:opacity .4s var(--chn-ease) .5s,scale .4s var(--chn-ease) .5s}
+.chn-motion .chn-ring--1.is-on~.chn-badge--1,.chn-motion .chn-ring--2.is-on~.chn-badge--2,.chn-motion .chn-ring--s4.is-on~.chn-badge--s4{opacity:1;scale:1}
+.chn-motion .chn-callout{opacity:0;translate:0 14px;transition:opacity .45s var(--chn-ease) .5s,translate .45s var(--chn-ease) .5s}
+.chn-motion .chn-callout.is-on{opacity:1;translate:0 0}
+.chn-motion .chn-s1 .chn-callout::before{scale:0 1;transition:scale .5s var(--chn-ease) .3s}
+.chn-motion .chn-s1 .chn-callout.is-on::before{scale:1 1}
+.chn-motion .chn-s1Phone .chn-phone{transform:translate3d(0,var(--par,0px),0)}
+/* 02: 띠는 들어올 때 떠오름 + 0.85 시차. 확대 자리가 화면 가운데쯤 오면 빨간 테두리 → 선·점(테두리 쪽에서) → 조각(자기 쪽 바깥 40px에서, 0.96→1) → 칩 */
+.chn-motion .chn-s2Ring{clip-path:inset(0 100% 0 0);transition:clip-path .6s var(--chn-ease)}
+.chn-motion .chn-s2Ring.is-on{clip-path:inset(-4px)}
+.chn-motion .chn-s2Link{opacity:0;transition:opacity .15s linear .35s,clip-path .45s var(--chn-ease) .35s}
+.chn-motion .chn-s2Link--L{clip-path:inset(-6px -6px -6px 100%)}
+.chn-motion .chn-s2Link--R{clip-path:inset(-6px 100% -6px -6px)}
+.chn-motion .chn-s2Link.is-on{opacity:1;clip-path:inset(-6px)}
+.chn-motion .chn-s2ZImg{opacity:0;scale:.96;translate:-40px 0;transition:opacity .7s var(--chn-ease) .65s,scale .7s var(--chn-ease) .65s,translate .7s var(--chn-ease) .65s}
+.chn-motion .chn-s2Z--R .chn-s2ZImg{translate:40px 0}
+.chn-motion .chn-s2Z.is-on .chn-s2ZImg{opacity:1;scale:1;translate:0 0}
+.chn-motion .chn-s2Chip{opacity:0;translate:0 8px;transition:opacity .4s var(--chn-ease) 1.15s,translate .4s var(--chn-ease) 1.15s}
+.chn-motion .chn-s2Z.is-on .chn-s2Chip{opacity:1;translate:0 0}
+/* 03: 세 첫 화면이 차례로 → 공통 칸 점선이 왼쪽에서 오른쪽으로 한 번 그려짐(1초) */
+.chn-motion .chn-s3Item{opacity:0;translate:0 40px;transition:opacity .9s var(--chn-ease) calc(var(--i) * .15s),translate .9s var(--chn-ease) calc(var(--i) * .15s)}
+.chn-motion .chn-s3Fig.is-on .chn-s3Item{opacity:1;translate:0 0}
+.chn-motion .chn-s3Dash{scale:0 1;transition:scale 1s var(--chn-ease) calc(.8s + var(--i) * .12s)}
+.chn-motion .chn-s3Dash em{opacity:0;transition:opacity .5s var(--chn-ease) calc(.8s + var(--i) * .12s)}
+.chn-motion .chn-s3Fig.is-on .chn-s3Dash{scale:1 1}
+.chn-motion .chn-s3Fig.is-on .chn-s3Dash em{opacity:1}
+.chn-motion .chn-s3Tick{scale:0 1;transition:scale .6s var(--chn-ease) .8s}
+.chn-motion .chn-s3Fig.is-on .chn-s3Tick{scale:1 1}
+/* 04: 일정 카드 → 오른쪽 카드 두 장 → 강조 테두리 → 선·점 → 상자 */
+.chn-motion .chn-s4Card,.chn-motion .chn-s4C{opacity:0;translate:0 40px;transition:opacity .9s var(--chn-ease) calc(var(--i,0) * .15s),translate .9s var(--chn-ease) calc(var(--i,0) * .15s)}
+.chn-motion .chn-s4Card.is-on,.chn-motion .chn-s4C.is-on{opacity:1;translate:0 0}
+.chn-motion .chn-s4Line path{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .6s var(--chn-ease) .25s}
+.chn-motion .chn-s4Line.is-on path{stroke-dashoffset:0}
+.chn-motion .chn-s4Dot{opacity:0;transition:opacity .3s var(--chn-ease) .2s}
+.chn-motion .chn-s4Dot.is-on{opacity:1}
+.chn-motion .chn-s4Callout{transition-delay:.7s}
+/* 05: 펼친 판이 들어올 때 1.04 → 1 */
+.chn-motion .chn-leaf picture{scale:1.04;opacity:.4;transition:scale .9s var(--chn-ease),opacity .9s var(--chn-ease)}
+.chn-motion .chn-leaf.is-on picture{scale:1;opacity:1}
+
+/* ===== PC 1200~1919: 그림·자리는 폭 비율, 글자는 사이트 토큰 그대로 ===== */
+@media(min-width:1200px) and (max-width:1919px){
+ .chn-label{margin-top:calc(28 * 100vw / 1920)!important}
+ .chn-desc{margin-top:calc(24 * 100vw / 1920)!important}
+}
+
+/* ===== 1199 이하: 모바일 흐름(390 디자인 치수) ===== */
+@media(max-width:1199px){
+ .chn-d{display:none!important}
+ .chn-m{display:block!important}
+ .chn-scene{padding:64px 0}
+ .chn-in{max-width:760px;margin-inline:auto;padding:0 16px}
+ .chn-head,.chn-desc,.chn-head--center .chn-desc{max-width:none}
+ .chn-steps__item{gap:5px}
+ .chn-steps__line{width:20px;margin:0 4px 0 6px}
+ .chn-label{margin-top:18px!important}
+ .chn-title{margin-top:8px!important}
+ .chn-desc{margin-top:16px!important}
+ .chn-head--center{align-items:center}
+ .chn-callout{gap:4px;padding:14px 16px 16px;border-radius:10px}
+ .chn-callout__desc{font-size:13.5px} /* 모바일 390 토큰 13.5(PC 16에 대응) */
+ .chn-badge{display:grid}
+ .chn-ring{border-radius:6px!important}
+ /* 01 */
+ .chn-s1Fig{max-width:760px;margin:32px auto 0;padding:0 16px;display:flex;flex-direction:column}
+ .chn-browser{width:100%;border-radius:8px;box-shadow:0 10px 24px rgba(41,23,13,.16)}
+ .chn-browser__bar{height:18px;min-height:0;gap:4px;padding-left:7.5px}
+ .chn-browser__bar i{width:5px;min-width:0}
+ .chn-s1Side{position:static;width:auto;height:auto;margin-top:24px;gap:10px}
+ .chn-s1Side .chn-callout--2{position:relative;top:auto;order:2}
+ .chn-s1Side .chn-callout--1{order:1}
+ .chn-s1Phone{order:3;padding:30px 0 0;flex:none}
+ .chn-s1Phone .chn-phone{font-size:calc(170px / 480);translate:none}
+ .chn-s1 .chn-callout::before,.chn-s1 .chn-callout::after{display:none}
+ /* 02: 제목·본문 → 가운데 띠(내용 폭의 41.9%, 최대 200, 가운데에서 왼쪽으로 20) + 번호 1~5 → 조각 다섯 좌우 어긋나게 */
+ .chn-s2{padding:64px 0}
+ .chn-s2v{height:auto;max-width:760px;margin-inline:auto;padding:0 16px}
+ .chn-s2Head{position:static}
+ .chn-s2Strip{position:relative;left:auto;top:auto;--sw:min(41.899%,200px);width:var(--sw);margin:40px 0 0 calc(50% - var(--sw) / 2 - 20px)}
+ .chn-s2StripIn{transform:none;will-change:auto}
+ .chn-s2StripIn>picture img{border-radius:4px;box-shadow:0 10px 24px rgba(41,23,13,.16)}
+ .chn-s2Ring{left:-3px;right:-3px;top:calc(var(--t) + 2px);height:calc(var(--h) - 4px);border-radius:4px!important}
+ .chn-s2Link{display:none}
+ .chn-s2Tick{display:block;position:absolute;left:calc(100% + 3px);top:var(--c);width:19px;height:1.5px;margin-top:-.75px;background:var(--chn-red);transform-origin:0 50%}
+ .chn-s2Num{display:grid;left:calc(100% + 34px);top:var(--c)}
+ .chn-s2Zs{margin-top:45px}
+ .chn-s2Z{position:relative;left:auto;top:auto;width:var(--mw)}
+ .chn-s2 .chn-s2v .chn-s2Z+.chn-s2Z{margin-top:33px} /* 공통 figure 여백 0 규칙보다 앞서게 */
+ .chn-s2 .chn-s2v .chn-s2Z--R{margin-left:auto}
+ .chn-s2Chip{position:static;height:24px;margin:0 0 9px;gap:8px;font-size:var(--fs-body-xs)}
+ .chn-s2ZNum{display:grid;position:relative;left:auto;top:auto;transform:none;flex:none;margin:0 -2px 0 -2px}
+ .chn-s2Chip__sw{width:13px;height:13px;border-radius:3.25px}
+ .chn-s2ZImg img{border-radius:8px;box-shadow:0 10px 24px rgba(41,23,13,.16)}
+ /* 02 모바일 무대(12/1 사용자 요청 — 이 페이지 '화면 고정 0'의 유일한 예외, JS가 .chn-s2--stage를 붙일 때만):
+    제목·본문이 먼저 지나간 뒤 화면 높이(100svh, 주소창이 움직여도 높이 그대로) 무대에서 띠가 계속 위로 흐르고,
+    확대 자리가 가운데 오면 뒤가 어두워지며 조각 카드가 띠 속 그 자리에서 화면 폭(좌우 16)으로 커졌다가 다시 그 자리로 줄어듦. 모두 스크롤 진행에 묶임 */
+ .chn-s2--stage .chn-s2Stage{display:block;position:relative;height:var(--stH,400svh);margin-top:var(--stMt,40px);margin-bottom:var(--stMb,0px)}
+ .chn-s2--stage .chn-s2Sticky{display:block;position:sticky;top:0;height:100svh;overflow-x:visible;overflow-y:clip}
+ .chn-s2--stage .chn-s2Strip{position:absolute;z-index:1;top:0;left:50%;width:var(--stw,208px);margin:0 0 0 calc(var(--stw,208px) / -2)}
+ .chn-s2--stage .chn-s2StripIn{will-change:transform}
+ .chn-s2--stage .chn-s2Dim{display:block;position:absolute;z-index:2;top:0;bottom:0;left:50%;width:100vw;margin-left:-50vw;background:#2B1911;opacity:calc(var(--dim,0) * .55);pointer-events:none}
+ .chn-s2--stage .chn-s2Zs{position:absolute;z-index:3;left:0;top:0;width:100%;height:100%;margin:0;pointer-events:none}
+ .chn-s2.chn-s2--stage .chn-s2Z{position:absolute;left:0;top:0;margin:0!important;transform-origin:0 0;visibility:hidden;will-change:transform,opacity}
+ .chn-s2.chn-s2--stage .chn-s2Z.is-act{visibility:visible}
+ .chn-s2.chn-s2--stage .chn-s2ZImg{opacity:1!important;translate:none!important;scale:none!important;transition:none!important}
+ .chn-s2.chn-s2--stage .chn-s2ZImg img{box-shadow:0 18px 44px rgba(18,8,3,.35)}
+ .chn-s2.chn-s2--stage .chn-s2Chip{position:absolute;left:0;bottom:100%;margin:0 0 9px;opacity:var(--cv,0)!important;translate:none!important;transition:none!important;color:#fff}
+ .chn-s2.chn-s2--stage .chn-s2Chip__sw{border-color:rgba(255,255,255,.7)}
+ .chn-s2.chn-s2--stage .chn-s2Chip__val{color:#F3D9C6}
+ /* 움직임: 띠의 확대 자리가 화면 60% 높이에 오면 하나씩 테두리 → 선 → 번호(스크롤 순서대로 차례로 켜짐), 조각은 번호·칩 → 자기 쪽에서 미끄러져 들어옴 */
+ .chn-motion .chn-s2Tick{scale:0 1;transition:scale .3s var(--chn-ease) .35s}
+ .chn-motion .chn-s2Ring.is-on+.chn-s2Link+.chn-s2Tick{scale:1 1}
+ .chn-motion .chn-s2Num{opacity:0;scale:.4;transition:opacity .3s var(--chn-ease) .55s,scale .3s var(--chn-ease) .55s}
+ .chn-motion .chn-s2Ring.is-on+.chn-s2Link+.chn-s2Tick+.chn-s2Num{opacity:1;scale:1}
+ .chn-motion .chn-s2Chip{transition-delay:0s}
+ .chn-motion .chn-s2ZImg{transition-delay:.2s}
+ /* 03 */
+ .chn-s3Fig{display:block;max-width:760px;margin:32px auto 0;padding:0 16px}
+ .chn-s3Dashes{display:none}
+ .chn-s3Item{width:auto}
+ .chn-s3Item+.chn-s3Item{margin-top:22px}
+ .chn-s3Media{position:relative}
+ .chn-s3Media img{border-radius:6px;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+ .chn-s3Tick{display:block;position:absolute;top:calc(var(--f) * 100%);left:-14px;right:-14px;height:0;pointer-events:none}
+ .chn-s3Tick::before,.chn-s3Tick::after{content:"";position:absolute;top:0;width:11px;border-top:1px dashed rgba(255,255,255,.6)}
+ .chn-s3Tick::before{left:0}.chn-s3Tick::after{right:0}
+ .chn-s3Name{margin-top:10px!important;font-size:13px}
+ .chn-s3Note{display:block;margin-top:18px!important;text-align:center;font:500 12px/1.4 var(--font-display);color:rgba(255,255,255,.6)}
+ /* 04 */
+ .chn-s4{min-height:0;display:flex;flex-direction:column}
+ .chn-s4Main{display:contents}
+ .chn-s4Head{order:1;width:100%;max-width:760px;margin-inline:auto;padding:0 16px}
+ .chn-s4Sched{order:2;position:relative;left:auto;top:auto;width:280px;margin:36px auto 0}
+ .chn-s4Card img{border-radius:16px;box-shadow:0 10px 28px rgba(64,62,92,.2)}
+ .chn-s4Callout{order:3;width:calc(100% - 32px);max-width:728px;margin:24px auto 0}
+ .chn-s4Cards{order:4;width:100%;max-width:760px;margin:28px auto 0;padding:0 16px;gap:12px}
+ .chn-s4C img{border-radius:10px;box-shadow:0 8px 22px rgba(64,62,92,.2)}
+ .chn-s4Line,.chn-s4Dot{display:none}
+ /* 05 */
+ .chn-s5Tag{font-size:12px}
+ .chn-s5Tag+.chn-leaf{margin-top:10px}
+ .chn-leaf+.chn-s5Tag{margin-top:28px!important}
+ .chn-leaf{box-shadow:0 10px 24px rgba(41,23,13,.22)}
+ .chn-fold{width:10px}
+ .chn-s5Head{margin-top:40px}
+ /* 06 */
+ .chn-board{margin:28px 0 0;width:auto}
+ .chn-note{margin:10px 0 0!important;font-size:12px}
+ /* 마무리 */
+ .chn-wall.chn-m{display:flex!important}
+ .chn-wall{width:calc(100% - 32px);max-width:728px;height:auto;aspect-ratio:358/680;margin-top:40px;gap:16px} /* 모바일 벽은 한 열: 그림 3장 남짓 보이는 높이 */
+ .chn-wall__track{transform:translate3d(0,calc(var(--off) * 1px),0)}
+ .chn-wall__grp{gap:14px;padding-bottom:14px}
+ .chn-wall__it img{border-radius:6px}
+ .chn-motion [data-chn-enter]{translate:0 24px}
+}
+@media(max-width:1199px) and (min-width:761px){
+ /* 태블릿: 내용 폭 728 고정 흐름 */
+ .chn-s1Phone .chn-phone{font-size:calc(220px / 480)}
+}
+@media(prefers-reduced-motion:reduce){
+ .chongmu-case .chn-hero{position:relative;height:100svh}.chongmu-case .p-heroSpacer{display:none}
+ .chongmu-case .p-heroFx__title{opacity:1!important;transform:none!important}
+ .chn-page *,.chn-hero *{animation:none!important;transition:none!important}
+}
