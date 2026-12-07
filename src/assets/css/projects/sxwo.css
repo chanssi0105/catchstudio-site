@@ -1,0 +1,279 @@
+@charset "UTF-8";
+/* SuperX·WeatheO 솔루션 로고 사례 — 디자인 v1(첫 화면·Overview·01·맺음) + 디자인 v2(02·03·04) 구현(피그마 Catch Studio › SuperX·WeatheO).
+   PC(≥1200px): 그림은 1920 좌표를 --U(= 화면 폭 / 1920)로, 글은 흐름. 1199 이하: 모바일 390 좌표를 --M(= min(화면 폭, 760) / 390)로(가운데 최대 760).
+   화면 고정은 02·03 무대 두 곳(움직임 켬일 때만, 사용자 요청 12/7). 글자 크기는 사이트 토큰(common.css)만. 빨강 #E9174E. */
+.sxwo-case{--sxw-red:#E9174E;--sxw-ease:cubic-bezier(.2,.7,.1,1)}
+.sxw-page{--U:calc(100vw / 1920);--M:calc(min(100vw,760px) / 390);background:#fff;color:#18181B;overflow-x:clip}
+.sxw-page *,.sxw-page *::before,.sxw-page *::after{box-sizing:border-box}
+.sxw-page>section:not(.p-overviewCard) :where(p,h2,figure){margin:0;padding:0}
+.sxw-page picture,.sxw-page img{display:block;max-width:100%}
+.sxw-page img{width:100%;height:auto}
+@media(min-width:1200px){.sxw-m,.sxw-m-only{display:none!important}}
+@media(max-width:1199px){.sxw-d,.sxw-d-only{display:none!important}}
+
+/* ===== 첫 화면: 위성·지구(가이드라인 WeatheO Logo 쪽 배경 원본) + 검정 덮개 50% + 아래 어둠, 제목 가운데 ===== */
+.sxw-hero{background:#000}
+.sxw-heroBg{position:absolute;inset:0}
+.sxw-heroBg picture,.sxw-heroBg img{width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.sxw-hero::after{background:linear-gradient(to bottom,rgba(0,0,0,.5) 0,rgba(0,0,0,.5) 58%,rgba(0,0,0,.775) 100%)}
+.sxw-heroTitle{line-height:1.2}
+.sxw-heroTitle .p-heroFx__line{display:block;width:fit-content;margin-inline:auto}
+@media(max-width:768px),(max-width:1199px) and (max-aspect-ratio:85/100){
+ .sxw-hero::after{background:rgba(0,0,0,.5)}
+}
+
+/* ===== Overview 로고 칸: 두 기본형(상자 없이), 글자 높이 24 맞춤 + 사이 세로 줄. 모바일은 사이트 공통 규칙대로 숨김 ===== */
+.sxwo-case .p-overviewCard__brand{max-width:none}
+.sxw-ovLogos{--u:1px;--lc:#D4D4D8;position:relative;width:calc(var(--w) * 1px);height:calc(var(--h) * 1px)}
+
+/* ===== 좌표 그림(.sxw-fig) ===== */
+.sxw-d{--u:var(--U)}
+.sxw-m{--u:var(--M)}
+.sxw-fig{position:relative;width:calc(var(--fw) * var(--u));height:calc(var(--fh) * var(--u));margin-inline:auto}
+.sxw-a{position:absolute;left:calc(var(--x) * var(--u));top:calc(var(--y) * var(--u));width:calc(var(--w) * var(--u))}
+.sxw-vline{position:absolute;left:calc(var(--x) * var(--u));top:calc(var(--y) * var(--u));width:1.5px;height:calc(var(--lh) * var(--u));margin-left:-.75px;background:var(--lc,#3F3F46)}
+
+/* ===== 글자(토큰) ===== */
+.sxw-scene{position:relative;background:var(--bg,#fff)}
+.sxw-head{display:flex;flex-direction:column;align-items:flex-start}
+.sxw-head--center{align-items:center;text-align:center}
+.sxw-label{font:700 var(--fs-h6)/1.2 var(--font-display);letter-spacing:.04em;color:var(--sxw-red);white-space:nowrap}
+.sxw-title{margin-top:16px!important;font:700 var(--fs-h3)/1.38 var(--font-display);letter-spacing:-.02em;word-break:keep-all;color:#18181B}
+.sxw-desc{margin-top:28px!important;max-width:960px;font-size:var(--fs-body-xl);line-height:1.8;letter-spacing:-.01em;word-break:keep-all;color:#3F3F46}
+.sxw-dark .sxw-title{color:#fff}
+.sxw-dark .sxw-desc{color:#C9CBD6}
+
+/* 빨간 설명 상자(번호·영문 이름 / 제목 / 한 줄) + 가는 선·점 */
+.sxw-callout{position:relative;z-index:2;display:flex;flex-direction:column;gap:8px;padding:22px 24px 24px;background:var(--sxw-red);color:#fff;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.22);word-break:keep-all}
+.sxw-callout__name{font:700 var(--fs-body-sm)/1.2 var(--font-display);letter-spacing:.02em}
+.sxw-callout__title{font:700 var(--fs-h6)/1.35 var(--font-display)}
+.sxw-callout__desc{font:400 var(--fs-body-md)/1.5 var(--font-display);opacity:.92}
+.sxw-callout::before,.sxw-callout::after{content:"";position:absolute;background:var(--sxw-red)}
+.sxw-callout::after{width:12px;height:12px;border-radius:50%;transform:translate(-50%,-50%)}
+
+
+/* ===== 01 TWO LETTERS(검정) ===== */
+.sxw-s1{padding:calc(180 * var(--U)) 0}
+.sxw-s1Pair.sxw-d{margin-top:calc(143.85 * var(--U))}
+.sxw-morph{display:none}
+
+/* ===== 무대 고정(02·03): 움직임 켬일 때만 고정. PC는 1920×1080 틀 전체가, 모바일은 무대 블록만 화면 가운데에 고정 ===== */
+.sxw-frame{position:relative;width:calc(1920 * var(--U));height:calc(1080 * var(--U));flex:none}
+.sxw-pinSpace{display:none}
+.sxw-stgWrap,.sxw-stick{display:contents}
+@media(min-width:1200px){.sxw-pinSpace--m{display:none!important}}
+@media(max-width:1199px){.sxw-pinSpace--d{display:none!important}}
+.sxw-motion .sxw-pinSpace{display:block;height:calc(var(--pin) * 100vh)}
+@media(min-width:1200px){.sxw-motion .sxw-pinView{position:sticky;top:0;height:100vh;display:flex;align-items:center;justify-content:center}}
+/* 글 칸 폭: 디자인 560(02)·580(03), 좁은 PC에서는 480px까지 넓히고 무대를 그만큼 줄임(--su = 무대 배율) */
+.sxw-s2,.sxw-s3{--hw:max(calc(560 * var(--U)),480px)}
+.sxw-s3{--hw:max(calc(580 * var(--U)),480px)}
+.sxw-b{position:absolute;left:calc(var(--x) * var(--bu,var(--U)));top:calc(var(--y) * var(--bu,var(--U)));width:calc(var(--w) * var(--bu,var(--U)))}
+.sxw-cell,.sxw-art,.sxw-main{height:calc(var(--h) * var(--bu,var(--U)))}
+.sxw-stg{position:absolute;--bu:var(--su)}
+.sxw-stg--x{--sw:min(calc(960 * var(--U)),calc(1600 * var(--U) - var(--hw) - 40px));--su:calc(var(--sw) / 960);left:calc(1760 * var(--U) - var(--sw));top:calc(140 * var(--U) + (860 * var(--U) - 860 * var(--su)) / 2);width:var(--sw);height:calc(860 * var(--su))}
+.sxw-stg--o{--sw:min(calc(940 * var(--U)),calc(1600 * var(--U) - var(--hw) - 40px));--su:calc(var(--sw) / 940);left:calc(160 * var(--U));top:calc(184 * var(--U) + (675 * var(--U) - 675 * var(--su)) / 2);width:var(--sw);height:calc(675 * var(--su))}
+.sxw-s2Head{position:absolute;left:calc(160 * var(--U));top:calc(200 * var(--U));width:var(--hw)}
+.sxw-s3Head{position:absolute;left:calc(1760 * var(--U) - var(--hw));top:calc(260 * var(--U));width:var(--hw)}
+.sxw-s2Head .sxw-desc,.sxw-s3Head .sxw-desc{max-width:none}
+/* 단계 줄: 가는 선 + 점 + 단계 이름(지금만 흰 글자·빨간 점) */
+.sxw-s2{--dim:#7D70B8}.sxw-s3{--dim:#6F7BC0}
+.sxw-steps__line{height:1.5px;margin-top:-.75px;background:var(--dim)}
+.sxw-steps__lab{font:600 var(--fs-body-sm)/1.5 var(--font-display);letter-spacing:.02em;word-spacing:.3em;color:var(--dim);white-space:nowrap;transition:color .35s ease}
+.sxw-steps__lab.is-cur{color:#fff}
+.sxw-steps__dot{width:9px;height:9px;border-radius:50%;background:var(--dim);transform:translate(-50%,-50%);transition:background-color .35s ease,width .35s ease,height .35s ease}
+.sxw-steps__dot.is-cur{width:12px;height:12px;background:var(--sxw-red)}
+/* 무대 상태(data-st): 02 = 1 제안 · 2 다듬기 · 3 최종 심볼 · 4 그래픽 흐림→걷힘 · 5 끝 / 03 = 1 A · 2 +B · 3 +C · 4 A 채택 · 5 최종 대표 그래픽 · 6~9 대표 그래픽 넷(v2.1) */
+.sxw-g{position:absolute;inset:0;opacity:0;visibility:hidden}
+[data-st="1"] .sxw-g1,[data-st="2"] .sxw-g2,[data-st="3"] .sxw-g3,[data-st="4"] .sxw-g4,[data-st="5"] .sxw-g4,
+[data-st="1"] .sxw-g13,[data-st="2"] .sxw-g13,[data-st="3"] .sxw-g13,[data-st="4"] .sxw-g13,[data-st="5"] .sxw-g5,[data-st="6"] .sxw-g5,[data-st="7"] .sxw-g5,[data-st="8"] .sxw-g5,[data-st="9"] .sxw-g5{opacity:1;visibility:visible}
+.sxw-cell picture,.sxw-cell img{height:100%}
+.sxw-cell img{object-fit:cover}
+.sxw-type{position:absolute;left:0;right:0;top:calc(100% + 12px);text-align:center;font:600 var(--fs-body-xs)/1.4 var(--font-display);letter-spacing:.02em;color:#B9B0E6}
+.sxw-s3 .sxw-type{color:#B8C0F0}
+[data-st="1"] .sxw-cell--B,[data-st="1"] .sxw-cell--C,[data-st="2"] .sxw-cell--C{opacity:0}
+.sxw-cell--B picture,.sxw-cell--C picture,.sxw-cell--B .sxw-type,.sxw-cell--C .sxw-type{transition:opacity .45s ease}
+[data-st="4"] .sxw-cell--B picture,[data-st="4"] .sxw-cell--C picture{opacity:.3}
+[data-st="4"] .sxw-cell--B .sxw-type,[data-st="4"] .sxw-cell--C .sxw-type{opacity:.5}
+.sxw-art{background:#000;overflow:hidden}
+.sxw-art picture{position:absolute;inset:0}
+.sxw-art img{width:100%;height:100%;object-fit:cover}
+/* 걷힘: 끝 상태(원본) 그림을 오른쪽부터 드러냄(--r 0 → 1) */
+.sxw-art__s3 img{-webkit-mask-image:linear-gradient(to left,#000 calc(var(--r,1) * 130% - 30%),transparent calc(var(--r,1) * 130%));mask-image:linear-gradient(to left,#000 calc(var(--r,1) * 130% - 30%),transparent calc(var(--r,1) * 130%))}
+.sxw-main picture,.sxw-main img{height:100%}
+.sxw-main{overflow:hidden}
+.sxw-main .sxw-key{position:absolute;inset:0;opacity:0;visibility:hidden}
+[data-st="5"] .sxw-key--0,[data-st="6"] .sxw-key--1,[data-st="7"] .sxw-key--2,[data-st="8"] .sxw-key--3,[data-st="9"] .sxw-key--4{opacity:1;visibility:visible}
+.sxw-main img{object-fit:cover}
+/* 무대 설명 상자: 02 ③ 상자 02 · ⑤ 상자 01(같은 자리), 오른쪽 끝 = 무대 오른쪽 끝(1760). 좁은 PC에서는 왼쪽으로 넓어짐(최소 340px).
+   세로 선은 점에서 상자 윗변까지, 점 자리는 무대 오른쪽 끝에서 잰 값(--rx) */
+.sxw-callout--st{position:absolute;right:0;top:calc(708 * var(--su));width:max(calc(380 * var(--su)),340px);opacity:0;visibility:hidden;translate:0 16px}
+.sxw-callout--st::before{right:calc(var(--rx) * var(--su));bottom:100%;width:1.5px;height:calc(var(--lh) * var(--su));margin-right:-.75px;transform-origin:50% 100%}
+.sxw-callout--st::after{right:calc(var(--rx) * var(--su));top:calc(var(--lh) * var(--su) * -1);transform:translate(50%,-50%)}
+[data-st="3"] .sxw-box2,[data-st="5"] .sxw-box1{opacity:1;visibility:visible;translate:0 0}
+
+/* ===== 03 EPISODE O(진한 코발트 #00136B) ===== */
+.sxw-s3{padding-bottom:calc(150 * var(--U))}
+.sxw-s3Ring{position:relative;margin-top:calc(110 * var(--U))}
+.sxw-ring{position:relative;width:calc(680 * var(--U));margin-left:calc(620 * var(--U));aspect-ratio:1206/897}
+.sxw-ring__i{position:absolute;inset:0;opacity:0;transition:opacity .5s ease}
+.sxw-ring__i.is-cur{opacity:1}
+.sxw-ring__i img{width:100%;height:100%;object-fit:contain}
+.sxw-dom{margin-top:calc(40 * var(--U))!important;text-align:center;font:600 var(--fs-body-md)/1.5 var(--font-display);color:#7F88C4}
+.sxw-dom__n{transition:color .4s ease}
+.sxw-dom__n.is-cur{color:#fff}
+.sxw-sep{display:inline-block;margin-inline:1em}
+.sxw-prod{display:grid;margin-top:14px;text-align:center;font:400 var(--fs-body-sm)/1.5 var(--font-display);color:#C9CBD6}
+.sxw-prod__p{grid-area:1/1;font:400 var(--fs-body-sm)/1.5 var(--font-display);opacity:0;transition:opacity .4s ease}
+.sxw-prod__p.is-cur{opacity:1}
+.sxw-prod .sxw-sep{margin-inline:.8em}
+.sxw-callout--3{position:absolute;left:calc(1380 * var(--U));top:calc(130 * var(--U));width:max(calc(380 * var(--U)),300px);--lw:calc(224 * var(--U))}
+.sxw-callout--3::before{top:44px;right:100%;width:var(--lw);height:1.5px;margin-top:-.75px;transform-origin:100% 50%}
+.sxw-callout--3::after{top:44px;left:calc(var(--lw) * -1 - 6px)}
+.sxw-endRow.sxw-d{margin-top:calc(96 * var(--U))}
+.sxw-endRing img{width:100%}
+
+/* ===== 04 GUIDELINES(밝은 회색 #F4F4F5): 큰 어두운 판+여백 쪽 둘 → 제목 → 화면 폭 바탕별 로고 띠 → 큰 잘못된 사용+작은 둘 ===== */
+.sxw-s4{padding-bottom:calc(160 * var(--U))}
+.sxw-box4{position:relative;width:calc(1920 * var(--U));margin-inline:auto}
+.sxw-box4--top{height:calc(767 * var(--U))}
+.sxw-box4--band{height:calc(720 * var(--U));margin-top:calc(130 * var(--U))}
+.sxw-box4--bot{height:calc(689 * var(--U));margin-top:calc(80 * var(--U))}
+.sxw-s4Head{margin-top:calc(93 * var(--U))}
+.sxw-gpage picture{box-shadow:0 calc(24 * var(--U)) calc(56 * var(--U)) rgba(0,0,0,.12);background:#fff}
+.sxw-gpage--big picture{box-shadow:0 calc(28 * var(--U)) calc(64 * var(--U)) rgba(0,0,0,.14)}
+.sxw-page [data-sxw-par]{will-change:transform}
+
+/* ===== 맺음 CLOSING(가장 진한 남색 #060A1C) ===== */
+.sxw-s5{padding-bottom:calc(180 * var(--U))}
+.sxw-s5Pair{--lc:#2A3050}
+.sxw-s5{padding-top:calc(202 * var(--U))}
+.sxw-s5Head{margin-top:calc(170 * var(--U))}
+
+/* ===== 1199 이하: 모바일 390 흐름(가운데 최대 760) ===== */
+@media(max-width:1199px){
+ .sxw-scene{padding-inline:max(0px,calc((100% - 390 * var(--M)) / 2))}
+ .sxw-head{padding-inline:calc(16 * var(--M))}
+ .sxw-title{margin-top:10px!important}
+ .sxw-desc{margin-top:18px!important;max-width:none}
+ .sxw-callout{gap:6px;padding:16px 18px 18px;border-radius:10px}
+ .sxw-callout::after{width:10px;height:10px}
+ /* 01 */
+ .sxw-s1{padding-top:calc(72 * var(--M));padding-bottom:calc(80 * var(--M))}
+ .sxw-s1Pair.sxw-m{margin-top:calc(64.45 * var(--M))}
+ /* 02·03 무대(모바일). 움직임 켬(v2.1): 이름표·제목·본문·단계 줄·무대를 한 블록(.sxw-stick)으로 묶어 머리 띠 아래 남은 높이 가운데에 고정(top = JS가 --stTop).
+    키 작은 화면에서 블록이 남은 높이를 넘으면 JS가 본문을 고정 앞으로 옮김(.is-out). 움직임 줄이기: 02 글 → 무대, 03 무대 → 글(v2 그대로) */
+ .sxw-pinView,.sxw-frame{display:contents}
+ .sxw-stgWrap{display:block;position:relative}
+ .sxw-stick{display:flex;flex-direction:column}
+ .sxw-motion .sxw-stick{position:sticky;top:var(--stTop,70px)}
+ .sxw-motion .sxw-pinSpace{height:calc(var(--pin) * 100vh);height:calc(var(--pin) * 100svh)}
+ .sxw-b{left:calc(var(--mx) * var(--M));top:calc(var(--my) * var(--M));width:calc(var(--mw) * var(--M))}
+ .sxw-cell,.sxw-art,.sxw-main{height:calc(var(--mh) * var(--M))}
+ .sxw-stg,.sxw-stg--x,.sxw-stg--o{--su:var(--M);position:relative;left:auto;top:auto;width:calc(358 * var(--M));height:calc(var(--sh) * var(--M));margin-left:calc(16 * var(--M))}
+ .sxw-stg--x{--sh:401}
+ .sxw-stg--o{--sh:284}
+ .sxw-s2Head,.sxw-s3Head{position:static;width:auto}
+ .sxw-pin--x .sxw-stg{margin-top:calc(40 * var(--M))}
+ .sxw-page:not(.sxw-motion) .sxw-pin--o .sxw-s3Head{order:2;margin-top:calc(48 * var(--M))}
+ .sxw-motion .sxw-stick .sxw-stg{margin-top:calc(24 * var(--M))}
+ .sxw-page .sxw-desc.is-out{margin:0 0 calc(48 * var(--M))!important;padding-inline:calc(16 * var(--M))}
+ .sxw-s2{padding:calc(72 * var(--M)) 0 calc(80 * var(--M))}
+ .sxw-s3{padding-top:calc(24 * var(--M))}
+ .sxw-motion .sxw-s3{padding-top:calc(72 * var(--M))}
+ .sxw-steps__lab{letter-spacing:0;word-spacing:0}
+ .sxw-steps__dot{width:8px;height:8px}
+ .sxw-steps__dot.is-cur{width:10px;height:10px}
+ .sxw-type{top:calc(100% + 8px)}
+ .sxw-callout--st{left:calc(14 * var(--M));right:auto;top:calc(296 * var(--M));width:calc(300 * var(--M))}
+ .sxw-callout--st::before{left:calc(var(--mlx) * var(--M));right:auto;margin:0 0 0 -.75px;height:calc(var(--mlh) * var(--M))}
+ .sxw-callout--st::after{left:calc(var(--mlx) * var(--M));right:auto;top:calc(var(--mlh) * var(--M) * -1);transform:translate(-50%,-50%)}
+ /* 03 아래 부분(v1 그대로) */
+ .sxw-s3{padding-bottom:calc(64 * var(--M))}
+ .sxw-tiles.sxw-m{margin-top:calc(40 * var(--M))}
+ .sxw-s3Ring{margin-top:calc(44 * var(--M))}
+ .sxw-ring{width:calc(340 * var(--M));margin-left:calc(25 * var(--M))}
+ .sxw-dom{margin-top:calc(20 * var(--M))!important;line-height:1.6;padding-inline:calc(16 * var(--M))}
+ .sxw-sep{margin-inline:.45em}
+ .sxw-prod{margin-top:calc(8 * var(--M))}
+ .sxw-prod__p{line-height:1.6}
+ .sxw-prod .sxw-sep{margin-inline:.45em}
+ .sxw-mLine3{position:absolute;left:calc(44 * var(--M));top:calc(199 * var(--M));width:calc(56 * var(--M));height:1.5px;margin-top:-.75px;background:var(--sxw-red);transform-origin:100% 50%}
+ .sxw-mLine3::after{content:"";position:absolute;right:0;top:50%;width:10px;height:10px;border-radius:50%;background:var(--sxw-red);transform:translate(50%,-50%)}
+ .sxw-callout--3{position:relative;left:auto;top:auto;width:calc(300 * var(--M));margin:calc(48 * var(--M)) 0 0 calc(30 * var(--M))}
+ .sxw-callout--3::before{top:auto;right:auto;bottom:100%;left:calc(14 * var(--M));width:1.5px;height:var(--l3,calc(215 * var(--M)));margin:0 0 0 -.75px;transform-origin:50% 100%}
+ .sxw-callout--3::after{display:none}
+ .sxw-endRow.sxw-m{margin-top:calc(56 * var(--M))}
+ /* 04 */
+ .sxw-s4{padding-bottom:calc(64 * var(--M))}
+ .sxw-box4{width:calc(390 * var(--M))}
+ .sxw-box4--top{height:calc(409 * var(--M))}
+ .sxw-box4--band{height:calc(585 * var(--M));margin-top:calc(56 * var(--M))}
+ .sxw-box4--bot{height:calc(353 * var(--M));margin-top:calc(56 * var(--M))}
+ .sxw-s4Head{margin-top:calc(56 * var(--M))}
+ .sxw-gpage picture{box-shadow:0 calc(8 * var(--M)) calc(20 * var(--M)) rgba(0,0,0,.10)}
+ .sxw-gpage--big picture{box-shadow:0 calc(10 * var(--M)) calc(28 * var(--M)) rgba(0,0,0,.12)}
+ /* 맺음 */
+ .sxw-s5{padding-bottom:calc(80 * var(--M))}
+ .sxw-s5{padding-top:calc(82.57 * var(--M))}
+ .sxw-s5Head{margin-top:calc(72 * var(--M))}
+}
+
+/* 움직임 켤 때 첫 숨김은 전환 없이 */
+.sxw-init *,.sxw-init *::before,.sxw-init *::after{transition:none!important}
+/* ===== 움직임(.sxw-motion = 움직임 줄이기 꺼짐). 진행도: 화면 아래로 들어올 때 0 → 요소 가운데가 화면 가운데 1(G5) ===== */
+.sxw-motion [data-sxw-enter]{opacity:0;translate:0 28px;transition:opacity .8s var(--sxw-ease),translate .8s var(--sxw-ease)}
+.sxw-motion [data-sxw-enter].is-in{opacity:1;translate:0 0}
+/* 01: 서체 글자 → X·O만 남음 → 최종 심볼(스크롤 --m) */
+.sxw-motion .sxw-morph{display:block;position:absolute;inset:0;pointer-events:none}
+.sxw-morph__w{position:absolute;left:calc(var(--cx) * var(--u));top:calc(var(--cy) * var(--u));transform:translate(-50%,-50%) scale(calc(1 + var(--m3,0) * .12));white-space:nowrap;font:700 calc(var(--fsz) * var(--u))/1 var(--font-display);letter-spacing:-.01em;color:#fff;opacity:calc(var(--m1,0) * (1 - var(--m3,0)))}
+.sxw-d .sxw-morph{--fsz:128}
+.sxw-m .sxw-morph{--fsz:33}
+.sxw-morph__w i{font-style:normal;opacity:calc(1 - var(--m2,0) * .86)}
+.sxw-motion .sxw-s1Pair .sxw-pairA,.sxw-motion .sxw-s1Pair .sxw-pairB,.sxw-motion .sxw-s1Pair .sxw-vline{opacity:var(--m3,0);transform:scale(calc(.86 + var(--m3,0) * .14))}
+/* 02·03 무대 전환: 상태가 바뀔 때 겹쳐 바뀜(③ 최종 심볼 ↔ ④ 그래픽은 X가 같은 자리라 그대로 겹침) */
+.sxw-motion .sxw-g{transition:opacity .45s ease,visibility 0s linear .45s}
+.sxw-motion [data-st="1"] .sxw-g1,.sxw-motion [data-st="2"] .sxw-g2,.sxw-motion [data-st="3"] .sxw-g3,.sxw-motion [data-st="4"] .sxw-g4,.sxw-motion [data-st="5"] .sxw-g4,
+.sxw-motion [data-st="1"] .sxw-g13,.sxw-motion [data-st="2"] .sxw-g13,.sxw-motion [data-st="3"] .sxw-g13,.sxw-motion [data-st="4"] .sxw-g13,.sxw-motion [data-st="5"] .sxw-g5,.sxw-motion [data-st="6"] .sxw-g5,.sxw-motion [data-st="7"] .sxw-g5,.sxw-motion [data-st="8"] .sxw-g5,.sxw-motion [data-st="9"] .sxw-g5{transition:opacity .45s ease}
+.sxw-motion .sxw-g1 .sxw-cell,.sxw-motion .sxw-g2 .sxw-cell{translate:0 18px;transition:translate .55s var(--sxw-ease)}
+.sxw-motion [data-st="1"] .sxw-g1 .sxw-cell,.sxw-motion [data-st="2"] .sxw-g2 .sxw-cell{translate:0 0;transition-delay:calc(var(--d) * .07s)}
+.sxw-motion .sxw-cell--B,.sxw-motion .sxw-cell--C{transition:opacity .45s ease,translate .5s var(--sxw-ease)}
+.sxw-motion [data-st="1"] .sxw-cell--B,.sxw-motion [data-st="1"] .sxw-cell--C,.sxw-motion [data-st="2"] .sxw-cell--C{translate:0 18px}
+.sxw-motion .sxw-g3 .sxw-final{scale:.96;transition:scale .6s var(--sxw-ease)}
+.sxw-motion [data-st="3"] .sxw-g3 .sxw-final{scale:1}
+.sxw-motion .sxw-g5 .sxw-main{scale:.97;transition:scale .7s var(--sxw-ease)}
+.sxw-motion [data-st="5"] .sxw-g5 .sxw-main,.sxw-motion [data-st="6"] .sxw-g5 .sxw-main,.sxw-motion [data-st="7"] .sxw-g5 .sxw-main,.sxw-motion [data-st="8"] .sxw-g5 .sxw-main,.sxw-motion [data-st="9"] .sxw-g5 .sxw-main{scale:1}
+.sxw-motion .sxw-main .sxw-key{scale:1.035;transition:opacity .6s ease .5s,visibility 0s linear 1.1s,scale 0s linear 1.1s}
+.sxw-motion [data-st="5"] .sxw-key--0,.sxw-motion [data-st="6"] .sxw-key--1,.sxw-motion [data-st="7"] .sxw-key--2,.sxw-motion [data-st="8"] .sxw-key--3,.sxw-motion [data-st="9"] .sxw-key--4{scale:1;transition:opacity .65s ease,visibility 0s,scale 1.1s var(--sxw-ease)}
+/* 움직임을 켜면 대표 그래픽 넷이 무대 안에서 바뀌므로 고정 뒤 작은 넷 줄은 뺌(움직임 줄이기에서만 정적으로 남김) */
+.sxw-motion .sxw-tiles.sxw-fig{display:none}
+.sxw-motion .sxw-callout--st{transition:opacity .45s var(--sxw-ease),translate .45s var(--sxw-ease),visibility 0s linear .45s}
+.sxw-motion .sxw-callout--st::before{scale:1 0;transition:scale .4s var(--sxw-ease)}
+.sxw-motion .sxw-callout--st::after{opacity:0;transition:opacity .25s ease}
+.sxw-motion [data-st="3"] .sxw-box2,.sxw-motion [data-st="5"] .sxw-box1{transition:opacity .5s var(--sxw-ease) .2s,translate .5s var(--sxw-ease) .2s}
+.sxw-motion [data-st="3"] .sxw-box2::before,.sxw-motion [data-st="5"] .sxw-box1::before{scale:1 1;transition-delay:.5s}
+.sxw-motion [data-st="3"] .sxw-box2::after,.sxw-motion [data-st="5"] .sxw-box1::after{opacity:1;transition-delay:.85s}
+/* 03-b 상자 03: 고리가 다 바뀐 뒤 */
+.sxw-motion [data-sxw-box3]{opacity:0;translate:0 16px;transition:opacity .6s var(--sxw-ease) .25s,translate .6s var(--sxw-ease) .25s}
+.sxw-motion [data-sxw-box3]::before{scale:0 1;transition:scale .5s var(--sxw-ease)}
+.sxw-motion [data-sxw-box3]::after{opacity:0;transition:opacity .3s ease .45s}
+.sxw-motion .is-on[data-sxw-box3]{opacity:1;translate:0 0}
+.sxw-motion .is-on[data-sxw-box3]::before{scale:1 1;transition-delay:.55s}
+.sxw-motion .is-on[data-sxw-box3]::after{opacity:1;transition-delay:1s}
+/* 03-a 작은 그래픽 넷: 차례로 */
+.sxw-motion .sxw-tile{opacity:0;translate:0 24px;transition:opacity .7s var(--sxw-ease),translate .7s var(--sxw-ease)}
+.sxw-motion .sxw-tiles.is-on .sxw-tile{opacity:1;translate:0 0}
+.sxw-motion .sxw-tile:nth-child(2),.sxw-motion .sxw-endRing:nth-child(2){transition-delay:.12s}
+.sxw-motion .sxw-tile:nth-child(3),.sxw-motion .sxw-endRing:nth-child(3){transition-delay:.24s}
+.sxw-motion .sxw-tile:nth-child(4),.sxw-motion .sxw-endRing:nth-child(4){transition-delay:.36s}
+.sxw-motion .sxw-endRing:nth-child(5){transition-delay:.48s}
+/* 03-b 끝: 다섯 고리가 큰 고리 쪽에서 한 줄로 펼쳐짐 */
+.sxw-motion .sxw-endRing{opacity:0;transition:opacity .7s var(--sxw-ease),translate .9s var(--sxw-ease),scale .9s var(--sxw-ease)}
+.sxw-motion .sxw-d .sxw-endRing{translate:calc(var(--sx) * var(--U)) 0;scale:.7}
+.sxw-motion .sxw-m .sxw-endRing{translate:0 20px}
+.sxw-motion .sxw-endRow.is-on .sxw-endRing{opacity:1;translate:0 0;scale:1}
+.sxw-motion .sxw-mLine3{scale:0 1;transition:scale .4s var(--sxw-ease) .3s}
+.sxw-motion .sxw-mLine3::after{opacity:0;transition:opacity .3s ease}
+.sxw-motion .sxw-s3Ring.is-done .sxw-mLine3{scale:1 1}
+.sxw-motion .sxw-s3Ring.is-done .sxw-mLine3::after{opacity:1;transition-delay:.7s}
+@media(prefers-reduced-motion:reduce){.sxw-ring__i,.sxw-prod__p,.sxw-dom__n,.sxw-steps__lab,.sxw-steps__dot,.sxw-cell--B picture,.sxw-cell--C picture,.sxw-cell--B .sxw-type,.sxw-cell--C .sxw-type{transition:none}}
