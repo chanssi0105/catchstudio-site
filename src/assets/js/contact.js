@@ -621,6 +621,7 @@
        Submit (TEST MODE + REAL MODE)
     ---------------------------------------------------------- */
     (() => {
+      const CONTACT_ENDPOINT="https://v2ox427b4sdevqnetca2t6m5na0rxznq.lambda-url.ap-northeast-2.on.aws/";
       const qs=new URLSearchParams(location.search);
       const isTestMode=(qs.get("test")==="1");
 
@@ -740,11 +741,31 @@
         }
 
         try{
-          const res=await fetch(form.action,{
-            method:"POST",
-            body:new FormData(form),
-            headers:{Accept:"application/json"}
-          });
+          let res;
+          if(CONTACT_ENDPOINT && !CONTACT_ENDPOINT.startsWith("__")){
+            const fd=new FormData(form);
+            fd.set("_page",location.pathname);
+            fd.set("_lang",isEN?"en":"ko");
+            try{
+              res=await fetch(CONTACT_ENDPOINT,{
+                method:"POST",
+                body:new URLSearchParams(fd),
+                headers:{Accept:"application/json"}
+              });
+            }catch(_){}
+
+            if(res && !res.ok && [400,413,429].includes(res.status)){
+              fail();
+              return;
+            }
+          }
+          if(!res || !res.ok){
+            res=await fetch(form.action,{
+              method:"POST",
+              body:new FormData(form),
+              headers:{Accept:"application/json"}
+            });
+          }
 
           if(!res.ok){
             fail();
