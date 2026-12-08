@@ -8,7 +8,7 @@
    - 버튼 화살표 추가 + 마지막 버튼 primary
    - date 입력: 지난 날짜 선택 불가(min=오늘)
    - ✅ 페이지 진입 후 몇 초 있다가 본문(폼)으로 자동 스크롤(once, smooth)
-   - ✅ Formspree 전송 시 hidden 주입
+   - ✅ 문의 전송 시 hidden 주입
    - ✅ KO/EN i18n (documentElement.lang === "en")
 ========================================================= */
 (() => {
@@ -180,12 +180,12 @@
 
   const init=(form,panel,feed,viewport)=>{
     const MSG_MIN=10;
-    const NAME_RE=/^[A-Za-z가-힣\s.'-]{2,}$/;
-    const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-    const isNameValid=(v)=>NAME_RE.test((v||"").trim());
-    const isEmailValid=(v)=>EMAIL_RE.test((v||"").trim());
-    const isMsgValid=(v)=>((v||"").trim().length>=MSG_MIN);
+    // Keep these limits/expressions aligned with lambda/index.mjs (UTF-16 units).
+    const NAME_RE=/^[^\r\n\u0000]{1,100}$/;
+    const EMAIL_RE=/^[^\s@<>\u0000-\u001f\u007f]+@[^\s@<>\u0000-\u001f\u007f]+\.[^\s@<>\u0000-\u001f\u007f]+$/;
+    const isNameValid=(v)=>NAME_RE.test((v||"").trim()) && (v||"").length<=100;
+    const isEmailValid=(v)=>(v||"").length<=254 && EMAIL_RE.test((v||"").trim());
+    const isMsgValid=(v)=>((v||"").trim().length>=MSG_MIN && (v||"").length<=5000);
 
     const state={name:"",email:"",schedule_flexible:"unknown",schedule_from:"",schedule_to:"",message:""};
     const done={name:false,email:false,schedule:false,message:false};
@@ -240,7 +240,7 @@
       return ((state.message||"").trim().slice(0,80) + (((state.message||"").trim().length>80)?"…":"")) || "";
     };
 
-    // Formspree hidden input 주입
+    // 문의 폼 hidden input 주입
     const ensureHidden=(name,value)=>{
       let el=form.querySelector(`input[type="hidden"][name="${name}"]`);
       if(!el){
@@ -529,7 +529,7 @@
           `<div class="c-card">`+
             `<label class="c-label" for="c-name">${escapeHtml(t.keyLabel.name)}</label>`+
             `<div class="c-field" data-field="name">`+
-              `<input class="c-input" id="c-name" name="name" type="text" autocomplete="name" placeholder="${escapeHtml(t.keyLabel.name)}" required value="${escapeHtml(state.name)}" />`+
+              `<input class="c-input" id="c-name" name="name" type="text" maxlength="100" autocomplete="name" placeholder="${escapeHtml(t.keyLabel.name)}" required value="${escapeHtml(state.name)}" />`+
               `<span class="c-status" aria-hidden="true"></span>`+
             `</div>`+
             `<button class="c-next" type="button" data-next>${escapeHtml(t.btnNext)}${ARROW_SVG}</button>`+
@@ -549,7 +549,7 @@
           `<div class="c-card">`+
             `<label class="c-label" for="c-email">${escapeHtml(t.keyLabel.email)}</label>`+
             `<div class="c-field" data-field="email">`+
-              `<input class="c-input" id="c-email" name="email" type="email" autocomplete="email" placeholder="${escapeHtml(t.keyLabel.email)}" required value="${escapeHtml(state.email)}" />`+
+              `<input class="c-input" id="c-email" name="email" type="text" inputmode="email" maxlength="254" autocomplete="email" placeholder="${escapeHtml(t.keyLabel.email)}" required value="${escapeHtml(state.email)}" />`+
               `<span class="c-status" aria-hidden="true"></span>`+
             `</div>`+
             `<button class="c-next" type="button" data-next>${escapeHtml(t.btnNext)}${ARROW_SVG}</button>`+
@@ -608,7 +608,7 @@
         `<div class="c-card">`+
           `<label class="c-label" for="c-msg">${escapeHtml(t.keyLabel.message)}</label>`+
           `<div class="c-field" data-field="message">`+
-            `<textarea class="c-textarea" id="c-msg" name="message" rows="6" placeholder="${escapeHtml(t.msgPlaceholder)}" required>${escapeHtml(state.message)}</textarea>`+
+            `<textarea class="c-textarea" id="c-msg" name="message" rows="6" minlength="10" maxlength="5000" placeholder="${escapeHtml(t.msgPlaceholder)}" required>${escapeHtml(state.message)}</textarea>`+
             `<span class="c-status" aria-hidden="true"></span>`+
           `</div>`+
           `<button class="c-next c-next--primary" type="submit" data-submit disabled>${escapeHtml(t.btnSubmit)}${ARROW_SVG}</button>`+
@@ -621,7 +621,37 @@
        Submit (TEST MODE + REAL MODE)
     ---------------------------------------------------------- */
     (() => {
-      const CONTACT_ENDPOINT="https://v2ox427b4sdevqnetca2t6m5na0rxznq.lambda-url.ap-northeast-2.on.aws/";
+      const CONTACT_ENDPOINT=form.action;
+      const consent=form.querySelector('[data-privacy-consent]');
+      const status=form.querySelector('[data-contact-status]');
+      const siteKey=(form.dataset.turnstileSiteKey||"").trim();
+      let widgetId;
+      let sending=false;
+      const showError=()=>{
+        if(status) status.textContent=isEN
+          ? "Unable to send. Check consent and verification, or email catchstudio25@gmail.com."
+          : "전송할 수 없습니다. 동의와 봇 검증을 확인하거나 catchstudio25@gmail.com으로 문의해 주세요.";
+      };
+      const resetCaptcha=()=>{
+        if(widgetId!==undefined && window.turnstile) window.turnstile.reset(widgetId);
+      };
+      const mountCaptcha=()=>{
+        try { widgetId=window.turnstile.render(form.querySelector('[data-contact-turnstile]'), {
+          sitekey:siteKey, action:'contact', language:isEN?'en':'ko',
+          'error-callback':showError,
+          'expired-callback':()=>{ resetCaptcha(); },
+        }); } catch(_) { showError(); }
+      };
+      if(siteKey){
+        if(window.turnstile) mountCaptcha();
+        else {
+          window.catchContactTurnstileReady=mountCaptcha;
+          const script=document.createElement('script');
+          script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?onload=catchContactTurnstileReady&render=explicit';
+          script.async=true; script.defer=true; script.onerror=showError;
+          document.head.appendChild(script);
+        }
+      }
       const qs=new URLSearchParams(location.search);
       const isTestMode=(qs.get("test")==="1");
 
@@ -697,10 +727,15 @@
       };
 
       const fail=()=>{
+        resetCaptcha();
+        showError();
         setBtnState("idle");
       };
 
       form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if(sending) return;
+        if(!consent?.checked){ consent?.reportValidity(); showError(); return; }
         const ok0=isNameValid(state.name);
         const ok1=isEmailValid(state.email);
         const ok2=scheduleOk();
@@ -740,42 +775,34 @@
           return;
         }
 
+        sending=true;
+        if(status) status.textContent="";
         try{
-          let res;
-          if(CONTACT_ENDPOINT && !CONTACT_ENDPOINT.startsWith("__")){
-            const fd=new FormData(form);
-            fd.set("_page",location.pathname);
-            fd.set("_lang",isEN?"en":"ko");
-            try{
-              res=await fetch(CONTACT_ENDPOINT,{
-                method:"POST",
-                body:new URLSearchParams(fd),
-                headers:{Accept:"application/json"}
-              });
-            }catch(_){}
-
-            if(res && !res.ok && [400,413,429].includes(res.status)){
-              fail();
-              return;
-            }
-          }
-          if(!res || !res.ok){
-            res=await fetch(form.action,{
-              method:"POST",
-              body:new FormData(form),
-              headers:{Accept:"application/json"}
-            });
-          }
-
-          if(!res.ok){
-            fail();
-            return;
-          }
-
+          if(!CONTACT_ENDPOINT || CONTACT_ENDPOINT.startsWith("__")) throw new Error('endpoint_missing');
+          const token=siteKey && widgetId!==undefined && window.turnstile
+            ? window.turnstile.getResponse(widgetId) : '';
+          if(siteKey && !token) throw new Error('captcha_required');
+          // Construct only the allowlisted fields; no Formspree fallback on any error.
+          const fd=new URLSearchParams({
+            name:state.name, email:state.email, message:state.message,
+            schedule_flexible:state.schedule_flexible, schedule_from:state.schedule_from,
+            schedule_to:state.schedule_to, _page:location.pathname, _lang:isEN?'en':'ko',
+            _gotcha:form.querySelector('[name="_gotcha"]')?.value||'',
+            consent:'yes', privacy_version:'2026-12-07',
+          });
+          if(token) fd.set('cf-turnstile-response',token);
+          const res=await fetch(CONTACT_ENDPOINT,{
+            method:"POST", body:fd, headers:{Accept:"application/json"},
+            signal:AbortSignal.timeout(25000),
+          });
+          const result=await res.json();
+          if(!res.ok || result.ok!==true) throw new Error('send_failed');
           setBtnState("done");
           openModal();
         }catch(_){
           fail();
+        }finally{
+          sending=false;
         }
       });
     })();

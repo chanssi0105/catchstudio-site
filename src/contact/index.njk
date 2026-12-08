@@ -24,13 +24,13 @@ pageJs: /assets/js/contact.js
       <div class="contact-left">
         <div class="contact-form-head">
           <h3 class="contact-desc">부담 없이 간단히 남겨주세요 :) <br />빠르게 답장 드릴게요!</h3>
-          <p class="contact-privacy">제출된 내용은 문의 응대 목적에만 사용됩니다. (Formspree 이용)</p>
+          <p class="contact-privacy" id="contact-privacy">수집 항목: 이름, 이메일, 문의 내용, 선택한 일정. 문의 응대와 프로젝트 상담 목적으로 사용하며 접수일로부터 90일 보관 후 삭제합니다. 문의는 AWS에 저장되고 이메일로 전달됩니다. 삭제 요청은 catchstudio25@gmail.com으로 보내주세요. 악용 방지를 위해 IP는 단기 해시 카운터로만 처리하고 User-Agent는 저장하지 않습니다. 봇 검증이 활성화된 경우 Cloudflare Turnstile을 사용합니다. 동의를 거부할 수 있으나 폼 접수는 제한되며 이메일로 문의할 수 있습니다.</p>
         </div>
       </div>
 
       <!-- RIGHT: 등록 폼 -->
       <div class="contact-right">
-        <form class="contact-form" action="https://formspree.io/f/xgoovbyy" method="POST" data-contact-form>
+        <form class="contact-form" action="https://v2ox427b4sdevqnetca2t6m5na0rxznq.lambda-url.ap-northeast-2.on.aws/" data-turnstile-site-key="{{ contactTurnstileSiteKey | default('') | escape }}" method="POST" data-contact-form>
           <input class="contact-hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
           <div class="contact-viewport" data-contact-viewport>
@@ -39,6 +39,11 @@ pageJs: /assets/js/contact.js
               <div class="contact-feed" data-contact-feed aria-label="Completed fields"></div>
             </div>
           </div>
+
+          <input type="hidden" name="privacy_version" value="2026-12-07" />
+          <p class="contact-privacy"><label><input type="checkbox" name="consent" value="yes" required aria-describedby="contact-privacy" data-privacy-consent /> 위 개인정보 수집 및 이용에 동의합니다. (필수)</label></p>
+          <div data-contact-turnstile></div>
+          <p role="status" aria-live="polite" data-contact-status></p>
         </form>
       </div>
     </div>

@@ -27,13 +27,13 @@ lang: en
       <div class="contact-left">
         <div class="contact-form-head">
           <h3 class="contact-desc">Leave a quick note. <br />I’ll get back to you shortly.</h3>
-            <p class="contact-privacy">Your message is used only to respond to your inquiry. (Powered by Formspree)</p>
+            <p class="contact-privacy" id="contact-privacy">We collect your name, email, message and selected schedule to answer inquiries and discuss projects. Submissions are stored on AWS and delivered by email, retained for 90 days from receipt, then deleted. Request deletion at catchstudio25@gmail.com. For abuse prevention, IP addresses are processed only as short-lived hashed counters; User-Agent is not stored. Cloudflare Turnstile is used when bot verification is enabled. You may decline consent and contact us by email instead of using this form.</p>
         </div>
       </div>
 
       <!-- RIGHT: 등록 폼 -->
       <div class="contact-right">
-        <form class="contact-form" action="https://formspree.io/f/xgoovbyy" method="POST" data-contact-form>
+        <form class="contact-form" action="https://v2ox427b4sdevqnetca2t6m5na0rxznq.lambda-url.ap-northeast-2.on.aws/" data-turnstile-site-key="{{ contactTurnstileSiteKey | default('') | escape }}" method="POST" data-contact-form>
           <input class="contact-hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
 
           <div class="contact-viewport" data-contact-viewport>
@@ -42,6 +42,11 @@ lang: en
               <div class="contact-feed" data-contact-feed aria-label="Completed fields"></div>
             </div>
           </div>
+
+          <input type="hidden" name="privacy_version" value="2026-12-07" />
+          <p class="contact-privacy"><label><input type="checkbox" name="consent" value="yes" required aria-describedby="contact-privacy" data-privacy-consent /> I agree to the collection and use of personal information described above (required).</label></p>
+          <div data-contact-turnstile></div>
+          <p role="status" aria-live="polite" data-contact-status></p>
         </form>
       </div>
     </div>
